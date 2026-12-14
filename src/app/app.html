@@ -1,0 +1,28 @@
+<nav class="navbar navbar-expand bg-dark mb-4" data-bs-theme="dark">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/alunos">
+      <i class="bi bi-fire text-warning"></i> Alunos Firebase
+    </a>
+
+    <!-- Links e botão Sair só para quem está logado -->
+    @if (usuario(); as u) {
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/alunos" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Lista</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/alunos/novo" routerLinkActive="active">Novo</a>
+        </li>
+      </ul>
+
+      <span class="navbar-text small me-2">{{ u.displayName || u.email }}</span>
+      <button type="button" class="btn btn-sm btn-outline-light" (click)="sair()">
+        <i class="bi bi-box-arrow-right"></i> Sair
+      </button>
+    }
+  </div>
+</nav>
+
+<main class="container pb-5">
+  <router-outlet />
+</main>

@@ -1,0 +1,39 @@
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-5">
+    <div class="card card-body p-4">
+      <h1 class="h4 text-center mb-4">Entrar</h1>
+
+      @if (erro()) {
+        <div class="alert alert-danger"><i class="bi bi-exclamation-triangle"></i> {{ erro() }}</div>
+      }
+
+      <!-- Provedor Google -->
+      <button type="button" class="btn btn-outline-secondary w-100" [disabled]="ocupado()" (click)="entrarComGoogle()">
+        <i class="bi bi-google"></i> Entrar com o Google
+      </button>
+
+      <p class="text-center text-body-secondary small my-3">ou com e-mail e senha</p>
+
+      <!-- Provedor nativo: e-mail/senha -->
+      <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="email">E-mail</label>
+          <input id="email" type="email" class="form-control" formControlName="email" [class.is-invalid]="invalido('email')" />
+          <div class="invalid-feedback">Informe um e-mail válido.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="senha">Senha</label>
+          <input id="senha" type="password" class="form-control" formControlName="senha" [class.is-invalid]="invalido('senha')" />
+          <div class="invalid-feedback">A senha precisa de pelo menos 6 caracteres.</div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-fill" [disabled]="ocupado()">Entrar</button>
+          <button type="button" class="btn btn-outline-primary flex-fill" [disabled]="ocupado()" (click)="criarConta()">
+            Criar conta
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

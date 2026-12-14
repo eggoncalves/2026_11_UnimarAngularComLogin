@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guia: aplicação Angular 22 + Bootstrap com Firebase (CRUD, filtros e tempo real)</title>
+<style>
+  :root {
+    --bg: #fafaf7;
+    --surface: #ffffff;
+    --text: #1f2328;
+    --muted: #5b6470;
+    --border: #e3e3dc;
+    --accent: #d9480f;
+    --accent-soft: #fff1e8;
+    --code-bg: #1e2430;
+    --code-text: #e6e9ef;
+    --info: #1c6dd0;   --info-soft: #eaf2fd;
+    --warn: #a15c00;   --warn-soft: #fff6e0;
+    --danger: #b42318; --danger-soft: #fdecea;
+    --ok: #1a7f37;     --ok-soft: #e8f5ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --surface: #1b1e24;
+      --text: #e6e6e1;
+      --muted: #9aa3ad;
+      --border: #2c3038;
+      --accent: #ff8a4c;
+      --accent-soft: #2a1d15;
+      --code-bg: #0f1216;
+      --code-text: #e6e9ef;
+      --info: #6aa8ff;   --info-soft: #16233a;
+      --warn: #f0b44c;   --warn-soft: #2b2312;
+      --danger: #ff7b72; --danger-soft: #331a19;
+      --ok: #56d364;     --ok-soft: #142a1b;
+    }
+  }
+  * { box-sizing: border-box; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .layout { display: flex; max-width: 1280px; margin: 0 auto; }
+  nav.toc {
+    position: sticky; top: 0; align-self: flex-start;
+    width: 280px; flex-shrink: 0; height: 100vh; overflow-y: auto;
+    padding: 28px 20px; border-right: 1px solid var(--border);
+    font-size: 14px;
+  }
+  nav.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; }
+  nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+  nav.toc li { margin: 2px 0; }
+  nav.toc a {
+    display: block; padding: 5px 10px; border-radius: 6px;
+    color: var(--text); text-decoration: none;
+  }
+  nav.toc a:hover { background: var(--accent-soft); color: var(--accent); }
+  nav.toc .num { display: inline-block; width: 26px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  main { flex: 1; min-width: 0; padding: 40px 56px 120px; max-width: 920px; }
+  header.hero { border-bottom: 1px solid var(--border); padding-bottom: 28px; margin-bottom: 12px; }
+  header.hero .kicker { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 8px 0 12px; }
+  header.hero p { color: var(--muted); font-size: 17px; margin: 0; }
+  section { padding-top: 36px; }
+  h2 { font-size: 25px; margin: 0 0 6px; display: flex; align-items: center; gap: 12px; }
+  h2 .step {
+    flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 17px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  h4 { font-size: 16px; margin: 30px 0 6px; padding-top: 14px; border-top: 1px dashed var(--border); }
+  .lead { color: var(--muted); margin-top: 0; }
+  a { color: var(--accent); }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .9em; }
+  p code, li code, td code {
+    background: var(--accent-soft); color: var(--text);
+    padding: 1px 6px; border-radius: 4px;
+  }
+  .code {
+    position: relative; margin: 14px 0 20px;
+    background: var(--code-bg); border-radius: 10px; overflow: hidden;
+  }
+  .code .label {
+    font-size: 12px; color: #9aa3ad; padding: 8px 14px;
+    border-bottom: 1px solid #2c3340; font-family: ui-monospace, Consolas, monospace;
+  }
+  .code pre { margin: 0; padding: 14px 16px; overflow-x: auto; color: var(--code-text); font-size: 13.5px; line-height: 1.55; }
+  .code button {
+    position: absolute; top: 6px; right: 8px;
+    background: #2c3340; color: #e6e9ef; border: 0; border-radius: 6px;
+    padding: 3px 10px; font-size: 12px; cursor: pointer;
+  }
+  .code button:hover { background: #3a4252; }
+  .c { color: #7f8b99; }       /* comentário */
+  .k { color: #ff9e64; }       /* palavra-chave */
+  .s { color: #9ece6a; }       /* string */
+  .t { color: #7dcfff; }       /* tipo */
+  .callout {
+    border-left: 4px solid; border-radius: 8px;
+    padding: 12px 16px; margin: 16px 0;
+  }
+  .callout strong:first-child { display: block; margin-bottom: 2px; }
+  .callout p { margin: 4px 0; }
+  .callout.info   { border-color: var(--info);   background: var(--info-soft); }
+  .callout.warn   { border-color: var(--warn);   background: var(--warn-soft); }
+  .callout.danger { border-color: var(--danger); background: var(--danger-soft); }
+  .callout.ok     { border-color: var(--ok);     background: var(--ok-soft); }
+  ol.steps { padding-left: 22px; }
+  ol.steps > li { margin: 8px 0; padding-left: 4px; }
+  ol.steps > li::marker { color: var(--accent); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 14.5px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface); font-weight: 600; }
+  .ui { font-weight: 600; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 0 6px; white-space: nowrap; }
+  .flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px; margin: 16px 0;
+  }
+  .flow .box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; font-size: 14px; text-align: center;
+  }
+  .flow .box small { display: block; color: var(--muted); font-size: 12px; }
+  .flow .box.fb { border-color: var(--accent); background: var(--accent-soft); }
+  .flow .arrow { color: var(--muted); font-size: 18px; }
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 6px 0 6px 30px; position: relative; }
+  .checklist li::before {
+    content: ""; position: absolute; left: 0; top: 10px;
+    width: 16px; height: 16px; border: 2px solid var(--accent); border-radius: 4px;
+  }
+  .tree { font-family: ui-monospace, Consolas, monospace; font-size: 13.5px; }
+  footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  @media (max-width: 960px) {
+    nav.toc { display: none; }
+    main { padding: 28px 20px 80px; }
+  }
+  @media print {
+    nav.toc, .code button { display: none; }
+    main { padding: 0; max-width: none; }
+    section { break-inside: avoid-page; }
+  }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-right: 4px; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .tag.info { background: var(--info-soft); color: var(--info); }
+  .tag.danger { background: var(--danger-soft); color: var(--danger); }
+  .arch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin: 16px 0; font-size: 14px; }
+  .arch .box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; text-align: center; }
+  .arch .box small { display: block; color: var(--muted); font-size: 12px; }
+  .arch .box.fb { border-color: var(--accent); background: var(--accent-soft); }
+  .arch .lbl { color: var(--muted); font-size: 12px; text-align: center; }
+  .ref-idx { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 18px; }
+  .ref-idx .grp { width: 100%; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-top: 8px; }
+  .ref-idx a { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; padding: 2px 9px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; }
+  .ref-idx a:hover { background: var(--accent-soft); color: var(--accent); }
+  .ref-meta { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+  .ref-meta code { background: none !important; padding: 0 !important; }
+  h3[id], h4[id] { scroll-margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc" aria-label="Sumário">
+  <h2>Sumário</h2>
+  <ol>
+    <li><a href="#visao"><span class="num">0</span>Visão geral</a></li>
+    <li><a href="#prereq"><span class="num">1</span>Pré-requisitos</a></li>
+    <li><a href="#firebase"><span class="num">2</span>Preparar o Firebase</a></li>
+    <li><a href="#novo"><span class="num">3</span>Criar o projeto Angular</a></li>
+    <li><a href="#pacotes"><span class="num">4</span>Bootstrap e Firebase SDK</a></li>
+    <li><a href="#env"><span class="num">5</span>Environments</a></li>
+    <li><a href="#modelos"><span class="num">6</span>Tipos anônimos</a></li>
+    <li><a href="#svc-firebase"><span class="num">7</span>Conexão com o Firebase</a></li>
+    <li><a href="#svc-crud"><span class="num">8</span>Serviço de alunos: CRUD</a></li>
+    <li><a href="#svc-rt"><span class="num">9</span>Tempo real e filtros</a></li>
+    <li><a href="#rotas"><span class="num">10</span>Configuração e rotas</a></li>
+    <li><a href="#layout"><span class="num">11</span>Layout</a></li>
+    <li><a href="#lista"><span class="num">12</span>Tela de listagem</a></li>
+    <li><a href="#form"><span class="num">13</span>Tela de cadastro/edição</a></li>
+    <li><a href="#testar"><span class="num">14</span>Executar e testar</a></li>
+    <li><a href="#build"><span class="num">15</span>Build de produção</a></li>
+    <li><a href="#erros"><span class="num">16</span>Erros comuns</a></li>
+    <li><a href="#referencia"><span class="num">17</span>Referência dos comandos</a></li>
+    <li><a href="#checklist"><span class="num">✓</span>Checklist final</a></li>
+    <li><a href="#login"><span class="num">18</span>Extra: login Google e e-mail</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<header class="hero">
+  <div class="kicker">Unimar · Projeto Acadêmico · Front-end</div>
+  <h1>Aplicação Angular 22 + Bootstrap com Firebase: CRUD, filtros e tempo real</h1>
+  <p>Este guia constrói, do zero, um front-end em Angular que conversa <strong>diretamente com o Cloud Firestore</strong>, sem passar por nenhum back-end. A aplicação cadastra, edita e exclui alunos, aplica filtros e se atualiza sozinha a cada mudança no banco. Ela usa a mesma coleção <code>Alunos</code> do <a href="guia-fb.html">guia de integração da API .NET</a>.</p>
+</header>
+
+<!-- ============================================================ -->
+<section id="visao">
+  <h2><span class="step">0</span>Visão geral</h2>
+  <p class="lead">O que vamos construir e como a aplicação fala com o Firebase.</p>
+
+  <h3>Telas</h3>
+  <ul>
+    <li><strong>Lista de alunos</strong> (<code>/alunos</code>): tabela que se atualiza em tempo real, painel de filtros com os mesmos tipos de consulta do repositório .NET e exclusão.</li>
+    <li><strong>Novo aluno</strong> (<code>/alunos/novo</code>) e <strong>Editar aluno</strong> (<code>/alunos/:id/editar</code>): formulário com validação.</li>
+  </ul>
+
+  <h3>Arquitetura</h3>
+  <div class="arch">
+    <div class="box">Angular 22<small>navegador</small></div>
+    <div class="lbl">Firebase JS SDK →<br><code>addDoc</code> · <code>getDoc</code> · <code>updateDoc</code> · <code>deleteDoc</code><br><code>onSnapshot</code> (tempo real)</div>
+    <div class="box fb">Cloud Firestore<small>coleção <code>Alunos</code> · protegida pelas <strong>regras de segurança</strong></small></div>
+    <div class="lbl">← Google.Cloud.Firestore<br>(Service Account)</div>
+    <div class="box">API .NET<small>opcional, continua funcionando</small></div>
+  </div>
+
+  <p>Tudo (leitura, gravação e tempo real) é feito pelo <strong>SDK web do Firebase</strong>, dentro do navegador. Não existe servidor intermediário, e isso muda onde ficam duas responsabilidades:</p>
+  <table>
+    <tr><th>Responsabilidade</th><th>Com a API .NET</th><th>Nesta aplicação</th></tr>
+    <tr><td><strong>Quem pode acessar</strong></td><td>Service Account (só o servidor tem a chave)</td><td>Login no Firebase Authentication (aqui, anônimo) + <strong>regras de segurança</strong></td></tr>
+    <tr><td><strong>Validação dos dados</strong></td><td>FluentValidation, no servidor</td><td>Formulário do Angular (para o usuário) + <strong>regras de segurança</strong> (a garantia de verdade)</td></tr>
+  </table>
+  <div class="callout warn">
+    <strong>As regras de segurança são o "back-end"</strong>
+    <p>Qualquer validação feita só no Angular pode ser contornada: basta alguém usar a mesma configuração do Firebase em um script próprio. Por isso o passo 2.3 repete nas regras do Firestore as mesmas validações do formulário. O Firestore recusa qualquer gravação que não as cumpra, venha de onde vier.</p>
+  </div>
+
+  <div class="callout info">
+    <strong>Convivência com a API .NET</strong>
+    <p>A aplicação grava os mesmos campos que a API (<code>nome</code>, <code>email</code>, <code>matricula</code>, <code>idade</code>, <code>criadoEm</code>) na mesma coleção. Os dois podem rodar juntos: um aluno criado pelo Swagger aparece na tela do Angular em tempo real, e vice-versa. As regras de segurança não afetam a API, porque a Service Account tem acesso administrativo.</p>
+  </div>
+
+  <h3>Estrutura final do projeto</h3>
+  <div class="code tree"><div class="label">alunos-fb/src</div><pre>src/
+├── environments/
+│   ├── environment.ts               <span class="c">← produção</span>
+│   └── environment.development.ts   <span class="c">← ng serve</span>
+├── app/
+│   ├── firebase.ts                  <span class="c">← conecta ao Firebase e faz o login anônimo</span>
+│   ├── services/
+│   │   └── aluno-service.ts         <span class="c">← CRUD + tempo real (onSnapshot) + filtros</span>
+│   ├── pages/
+│   │   ├── aluno-lista/             <span class="c">← listagem, filtros, tempo real</span>
+│   │   └── aluno-form/              <span class="c">← cadastro e edição</span>
+│   ├── app.ts · app.html            <span class="c">← layout (navbar)</span>
+│   ├── app.config.ts                <span class="c">← providers e login na inicialização</span>
+│   └── app.routes.ts                <span class="c">← rotas</span>
+├── index.html · main.ts · styles.scss</pre></div>
+  <p>São só <strong>três arquivos de código</strong> que falam com o Firebase: <code>firebase.ts</code>, <code>aluno-service.ts</code> e as duas telas que usam o serviço. Não há pasta <code>models</code>: o formato do aluno é descrito com <strong>tipos anônimos</strong> (passo 6).</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="prereq">
+  <h2><span class="step">1</span>Pré-requisitos</h2>
+
+  <table>
+    <tr><th>Ferramenta</th><th>Versão</th><th>Observação</th></tr>
+    <tr><td><strong>Node.js</strong></td><td><code>22.22.3+</code> ou <code>24.15+</code></td><td>Exigência do Angular CLI 22. Baixe em <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a> (versão LTS).</td></tr>
+    <tr><td><strong>npm</strong></td><td>vem com o Node</td><td></td></tr>
+    <tr><td><strong>Angular CLI</strong></td><td>22.x</td><td>Instalado no passo 1.1</td></tr>
+    <tr><td><strong>Projeto Firebase com Firestore</strong></td><td>—</td><td>O mesmo criado nos passos 2 e 3 do <a href="guia-fb.html">guia da API</a>. A API em si não precisa estar rodando.</td></tr>
+    <tr><td>VS Code + extensão <em>Angular Language Service</em></td><td>—</td><td>Recomendado: autocompletar e erros nos templates HTML</td></tr>
+  </table>
+
+  <h3>1.1 Conferir o Node e instalar o Angular CLI</h3>
+  <div class="code"><div class="label">Terminal</div><button>Copiar</button><pre>node --version
+npm --version
+
+npm install -g @angular/cli@22
+ng version</pre></div>
+  <p>O <code>ng version</code> deve mostrar <strong>Angular CLI: 22.x</strong>. Se o Windows bloquear a execução de scripts no PowerShell (<em>"execução de scripts foi desabilitada"</em>), rode uma vez <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> ou use <code>npx ng ...</code> no lugar de <code>ng ...</code>.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="firebase">
+  <h2><span class="step">2</span>Preparar o Firebase para o navegador</h2>
+  <p class="lead">O navegador precisa de três coisas: um "app da Web" registrado, um jeito de se autenticar e regras que digam o que ele pode ler e gravar.</p>
+
+  <h3>2.1 Registrar um app da Web</h3>
+  <ol class="steps">
+    <li>No <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console do Firebase</a>, abra o projeto que tem o Firestore com a coleção <code>Alunos</code>.</li>
+    <li>Clique na <strong>engrenagem ⚙</strong> → <span class="ui">Configurações do projeto</span> → aba <span class="ui">Geral</span>.</li>
+    <li>Em <strong>Seus apps</strong>, clique no ícone <span class="ui">&lt;/&gt;</span> (Web).</li>
+    <li>Dê um apelido (ex.: <code>alunos-angular</code>). <strong>Não</strong> marque Firebase Hosting. Clique em <span class="ui">Registrar app</span>.</li>
+    <li>O console mostra um bloco <code>const firebaseConfig = { ... }</code>. Guarde esses valores: eles vão para o environment no passo 5. Dá para vê-los de novo depois, na mesma tela, em <em>Seus apps → Configuração do SDK</em>.</li>
+    <li>Ignore o comando <code>npm install firebase</code> mostrado ali por enquanto; ele será executado no passo 4.</li>
+  </ol>
+
+  <h3 id="auth-anonima">2.2 Habilitar a autenticação anônima (obrigatório)</h3>
+  <p>As regras do passo 2.3 só liberam acesso para quem está autenticado (<code>request.auth != null</code>). Para não precisar de tela de login, a aplicação entra como <strong>usuário anônimo</strong>: o Firebase cria uma identidade temporária, com um <code>uid</code> próprio, sem pedir nada ao usuário. Quem faz isso no código é o <code>signInAnonymously</code>, chamado por <code>entrarAnonimo()</code> (passo 7) uma vez, na abertura da aplicação, antes de qualquer leitura ou gravação.</p>
+  <p>O Firebase vem com <strong>todos os métodos de login desligados</strong>, inclusive o anônimo. Ele precisa ser habilitado no console, uma vez por projeto:</p>
+  <ol class="steps">
+    <li>No <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console do Firebase</a>, abra o projeto e, no menu lateral, vá em <span class="ui">Criação</span> → <span class="ui">Authentication</span>. Em inglês: <span class="ui">Build</span> → <span class="ui">Authentication</span>.</li>
+    <li>Se for a primeira vez, clique em <span class="ui">Vamos começar</span> (<span class="ui">Get started</span>). Esse clique cria a configuração de login do projeto. <strong>Sem ele, o Authentication não existe no projeto</strong>, mesmo que o Firestore já esteja funcionando.</li>
+    <li>Abra a aba <span class="ui">Método de login</span> (<span class="ui">Sign-in method</span>) e, em <em>Provedores nativos</em>, clique em <span class="ui">Anônimo</span> (<span class="ui">Anonymous</span>).</li>
+    <li>Ative a chave <span class="ui">Ativar</span> e clique em <span class="ui">Salvar</span>. O provedor passa a aparecer na lista como <strong>Ativado</strong>.</li>
+  </ol>
+  <div class="callout danger">
+    <strong>O que acontece se este passo for pulado</strong>
+    <p>A aplicação abre, mas a lista fica com erro e nada é lido nem gravado. A mensagem depende de onde o passo parou:</p>
+    <table>
+      <tr><th>Situação</th><th>Erro (código / console do navegador)</th><th>Mensagem na tela</th></tr>
+      <tr><td>Nunca clicou em <span class="ui">Vamos começar</span></td><td><code>auth/configuration-not-found</code>; na aba Network, <code>400 CONFIGURATION_NOT_FOUND</code></td><td>"O Firebase Authentication não foi inicializado no projeto..."</td></tr>
+      <tr><td>Authentication iniciado, mas Anônimo desligado</td><td><code>auth/operation-not-allowed</code> ou <code>auth/admin-restricted-operation</code></td><td>"O login anônimo não está ativado no Firebase Authentication."</td></tr>
+    </table>
+    <p>Nos dois casos, basta concluir os passos acima e recarregar a página; não é preciso mudar código.</p>
+  </div>
+  <div class="callout info">
+    <strong>Conferindo se funcionou</strong>
+    <p>Depois de abrir a aplicação (passo 14), volte em <span class="ui">Authentication</span> → aba <span class="ui">Usuários</span>: aparece um usuário com o identificador <em>(anônimo)</em>. Cada navegador gera o seu, e ele é reaproveitado ao recarregar a página.</p>
+  </div>
+
+  <h3>2.3 Regras de segurança do Firestore</h3>
+  <p>Se o banco foi criado em <strong>modo de produção</strong>, o navegador não lê nem grava nada. As regras abaixo liberam a coleção <code>Alunos</code> para usuários autenticados e <strong>validam cada gravação</strong>, fazendo o papel que o FluentValidation tinha na API.</p>
+  <ol class="steps">
+    <li><span class="ui">Firestore Database</span> → aba <span class="ui">Regras</span>.</li>
+    <li>Substitua o conteúdo por:
+      <div class="code"><div class="label">Regras do Firestore</div><button>Copiar</button><pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /Alunos/{alunoId} {
+      // Leitura: qualquer usuário autenticado (inclusive anônimo)
+      allow read: if request.auth != null;
+
+      // Criação: dados válidos, sem campos extras e criadoEm = hora do servidor
+      allow create: if request.auth != null
+                    &amp;&amp; alunoValido(request.resource.data)
+                    &amp;&amp; request.resource.data.keys().hasOnly(['nome', 'email', 'matricula', 'idade', 'criadoEm'])
+                    &amp;&amp; request.resource.data.criadoEm == request.time;
+
+      // Alteração: dados válidos e somente os campos do aluno podem mudar
+      allow update: if request.auth != null
+                    &amp;&amp; alunoValido(request.resource.data)
+                    &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['nome', 'email', 'matricula', 'idade']);
+
+      // Exclusão: qualquer usuário autenticado
+      allow delete: if request.auth != null;
+    }
+
+    // Mesmas regras do formulário (e do AlunoAdicionarValidator da API)
+    function alunoValido(d) {
+      return d.nome is string &amp;&amp; d.nome.size() &gt; 0 &amp;&amp; d.nome.size() &lt;= 200
+          &amp;&amp; d.email is string &amp;&amp; d.email.size() &lt;= 200 &amp;&amp; d.email.matches('[^@ ]+@[^@ ]+')
+          &amp;&amp; d.matricula is string &amp;&amp; d.matricula.size() &gt; 0 &amp;&amp; d.matricula.size() &lt;= 50
+          &amp;&amp; d.idade is int &amp;&amp; d.idade &gt;= 0 &amp;&amp; d.idade &lt;= 150;
+    }
+
+    // Qualquer outra coleção continua fechada.
+  }
+}</pre></div>
+    </li>
+    <li>Clique em <span class="ui">Publicar</span>. A mudança leva cerca de um minuto para valer.</li>
+  </ol>
+
+  <table>
+    <tr><th>Trecho</th><th>O que garante</th></tr>
+    <tr><td><code>request.auth != null</code></td><td>Só quem fez login (anônimo, no nosso caso) acessa</td></tr>
+    <tr><td><code>request.resource.data</code></td><td>O documento <strong>como ficará</strong> depois da gravação. É ele que a função <code>alunoValido</code> verifica.</td></tr>
+    <tr><td><code>is string</code>, <code>is int</code>, <code>size()</code>, <code>matches()</code></td><td>Tipos, tamanhos e formato do e-mail. Ex.: uma idade <code>20.5</code> (decimal) ou <code>"20"</code> (texto) é recusada.</td></tr>
+    <tr><td><code>keys().hasOnly([...])</code></td><td>Impede criar documentos com campos inventados</td></tr>
+    <tr><td><code>criadoEm == request.time</code></td><td>Obriga a usar o horário do servidor (<code>serverTimestamp()</code>), sem data forjada pelo navegador</td></tr>
+    <tr><td><code>diff(resource.data).affectedKeys().hasOnly([...])</code></td><td>Na edição, só esses quatro campos podem mudar; <code>criadoEm</code> fica protegido. <code>resource.data</code> é o documento <strong>antes</strong> da gravação.</td></tr>
+  </table>
+
+  <div class="callout warn">
+    <strong>O nome da coleção é <code>Alunos</code>, com A maiúsculo</strong>
+    <p>O Firestore diferencia maiúsculas de minúsculas: <code>Alunos</code> e <code>alunos</code> são coleções diferentes. O nome precisa ser <strong>idêntico</strong> em três lugares: no <code>collection(db, 'Alunos')</code> do serviço (passo 8), no <code>match /Alunos/{alunoId}</code> destas regras e na coleção que aparece em <span class="ui">Firestore Database → Dados</span>. Se a regra disser <code>/alunos/</code> e o código usar <code>'Alunos'</code>, nenhuma regra casa com a coleção e toda leitura e gravação é recusada com <code>permission-denied</code>.</p>
+  </div>
+
+  <div class="callout info">
+    <strong>Testando as regras sem a aplicação</strong>
+    <p>A aba <span class="ui">Regras</span> tem um <span class="ui">Playground de regras</span>: escolha a operação (get, create, update, delete), o caminho (ex.: <code>Alunos/teste</code>), marque <em>Autenticado</em>, cole um documento de exemplo e clique em <span class="ui">Executar</span>. O resultado mostra qual linha permitiu ou negou.</p>
+  </div>
+
+  <h3>2.4 Segurança: o que esta configuração permite</h3>
+  <p>A <code>firebaseConfig</code> (incluindo a <code>apiKey</code>) <strong>foi feita para ir ao navegador</strong>: ela só identifica o projeto, e quem protege os dados são as regras. Por isso ela pode ficar no código do front-end. Já a chave JSON da Service Account da API <strong>nunca</strong> deve ir para o Angular.</p>
+  <div class="callout danger">
+    <strong>Login anônimo + escrita liberada = qualquer pessoa pode alterar os alunos</strong>
+    <p>Como qualquer visitante consegue um login anônimo, qualquer pessoa com acesso à aplicação (ou à configuração dela) pode criar, editar e excluir alunos, desde que os dados passem na validação. Isso é aceitável para um projeto acadêmico. Em um sistema real:</p>
+    <ul>
+      <li>use um login de verdade (ex.: <strong>E-mail/senha</strong> ou <strong>Google</strong> no Authentication);</li>
+      <li>restrinja a escrita a usuários específicos, por exemplo com <code>request.auth.token.email_verified == true</code> ou uma <em>custom claim</em> (<code>request.auth.token.admin == true</code>);</li>
+      <li>ative o <strong>App Check</strong>, que aceita só requisições vindas do seu app.</li>
+    </ul>
+    <p>Nunca use <code>allow read, write: if true</code>: assim, nem login é necessário.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="novo">
+  <h2><span class="step">3</span>Criar o projeto Angular</h2>
+
+  <ol class="steps">
+    <li>Escolha uma pasta e rode:
+      <div class="code"><div class="label">Terminal</div><button>Copiar</button><pre>ng new alunos-fb --style=scss --ssr=false --routing --ai-config=none</pre></div>
+    </li>
+    <li>Entre na pasta e suba o servidor de desenvolvimento:
+      <div class="code"><div class="label">Terminal</div><button>Copiar</button><pre>cd alunos-fb
+ng serve</pre></div>
+      Abra <code>http://localhost:4200</code>: deve aparecer a página de boas-vindas do Angular. Pare com <kbd>Ctrl</kbd>+<kbd>C</kbd>.
+    </li>
+  </ol>
+
+  <table>
+    <tr><th>Opção</th><th>Significado</th></tr>
+    <tr><td><code>--style=scss</code></td><td>Estilos em SCSS (CSS com variáveis e aninhamento)</td></tr>
+    <tr><td><code>--ssr=false</code></td><td>Sem renderização no servidor. O SDK do Firebase e o <code>confirm()</code> usados aqui são do navegador.</td></tr>
+    <tr><td><code>--routing</code></td><td>Cria o <code>app.routes.ts</code></td></tr>
+    <tr><td><code>--ai-config=none</code></td><td>Não gera arquivos de configuração para assistentes de IA</td></tr>
+  </table>
+
+  <div class="callout info">
+    <strong>O que o Angular 22 gera de diferente</strong>
+    <ul>
+      <li><strong>Componentes standalone</strong> por padrão: não existe <code>NgModule</code>; cada componente declara o que usa em <code>imports</code>.</li>
+      <li><strong>Sem zone.js</strong> (<em>zoneless</em>): a tela é atualizada quando um <strong>signal</strong> muda. Por isso todo o estado das telas deste guia fica em <code>signal()</code>, inclusive o que chega do Firebase.</li>
+      <li><strong>Nomes sem sufixo</strong>: <code>app.ts</code> com a classe <code>App</code> (e não <code>app.component.ts</code> / <code>AppComponent</code>).</li>
+      <li><strong>Serviços com <code>@Service()</code></strong>: o novo decorador equivale ao antigo <code>@Injectable({ providedIn: 'root' })</code>. O serviço fica disponível na aplicação inteira, com uma única instância.</li>
+      <li><strong>Testes com Vitest</strong>: não são abordados neste guia.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="pacotes">
+  <h2><span class="step">4</span>Instalar Bootstrap, Bootstrap Icons e o Firebase SDK</h2>
+
+  <div class="code"><div class="label">Terminal (pasta alunos-fb)</div><button>Copiar</button><pre>npm install bootstrap bootstrap-icons firebase</pre></div>
+  <table>
+    <tr><th>Pacote</th><th>Versão testada</th><th>Para quê</th></tr>
+    <tr><td><code>bootstrap</code></td><td>5.3.9</td><td>CSS de layout, formulários, tabelas, alertas e badges</td></tr>
+    <tr><td><code>bootstrap-icons</code></td><td>1.13.2</td><td>Ícones (<code>&lt;i class="bi bi-trash"&gt;</code>)</td></tr>
+    <tr><td><code>firebase</code></td><td>13.4.0</td><td>SDK web modular: <code>firebase/app</code>, <code>firebase/auth</code>, <code>firebase/firestore</code></td></tr>
+  </table>
+
+  <div class="callout info">
+    <strong>Por que não o <code>@angular/fire</code>?</strong>
+    <p>O <code>@angular/fire</code> é um "embrulho" do SDK para Angular e costuma demorar a acompanhar cada versão nova do framework. Usar o pacote <code>firebase</code> diretamente evita conflito de versões e deixa claro o que o SDK faz.</p>
+  </div>
+
+  <h3>4.1 Registrar os estilos no <code>angular.json</code></h3>
+  <p>Em <code>projects → alunos-fb → architect → build → options</code>, troque a lista <code>styles</code> por:</p>
+  <div class="code"><div class="label">angular.json</div><button>Copiar</button><pre>"styles": [
+  "node_modules/bootstrap/dist/css/bootstrap.min.css",
+  "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+  "src/styles.scss"
+]</pre></div>
+  <p>A ordem importa: o <code>styles.scss</code> vem por último para poder sobrescrever o Bootstrap. Não é preciso incluir o JavaScript do Bootstrap: a aplicação não usa componentes que dependem dele (modais, dropdowns etc.); o comportamento fica todo no Angular.</p>
+  <p>Depois de mudar o <code>angular.json</code>, pare e rode de novo o <code>ng serve</code>.</p>
+
+  <h3>4.2 Aumentar o limite de tamanho do build</h3>
+  <p>O SDK do Firebase é grande (cerca de 600 kB). Como ele é usado logo na abertura da aplicação (o login anônimo acontece antes da primeira tela, passo 10.1), ele entra no pacote inicial, que passa de 1 MB. Com o limite padrão, o <code>ng build</code> de produção <strong>falha</strong> com <code>bundle initial exceeded maximum budget</code>.</p>
+  <p>No mesmo <code>angular.json</code>, em <code>configurations → production → budgets</code>, troque o orçamento <code>initial</code> por:</p>
+<div class="code"><div class="label">angular.json</div><button>Copiar</button><pre>{
+  "type": "initial",
+  "maximumWarning": "2MB",
+  "maximumError": "3MB"
+},</pre></div>
+  <p>Esse limite só é verificado pelo <code>ng build</code> (passo 15); o <code>ng serve</code> funciona com ou sem ele.</p>
+</section>
+
+<!-- ============================================================ -->
+<section id="env">
+  <h2><span class="step">5</span>Environments: configuração do Firebase</h2>
+
+  <div class="code"><div class="label">Terminal</div><button>Copiar</button><pre>ng generate environments</pre></div>
+  <p>O comando cria os dois arquivos abaixo e configura o <code>angular.json</code> para que o <code>ng serve</code> use o <code>environment.development.ts</code> no lugar do <code>environment.ts</code>. O código sempre importa de <code>environments/environment</code>, e o Angular troca o arquivo conforme a configuração.</p>
+
+  <p>Preencha o bloco <code>firebase</code> com os valores copiados no passo 2.1:</p>
+  <div class="code"><div class="label">src/environments/environment.development.ts</div><button>Copiar</button><pre>// Usado por "ng serve" (configuração development).
+export const environment = {
+  // Copiado do console: Configurações do projeto &gt; Geral &gt; Seus apps &gt; App da Web
+  firebase: {
+    apiKey: 'SUA_API_KEY',
+    authDomain: 'seu-project-id.firebaseapp.com',
+    projectId: 'seu-project-id',
+    storageBucket: 'seu-project-id.firebasestorage.app',
+    messagingSenderId: '000000000000',
+    appId: '1:000000000000:web:0000000000000000000000',
+  },
+};</pre></div>
+  <div class="code"><div class="label">src/environments/environment.ts</div><button>Copiar</button><pre>// Usado por "ng build" (configuração production).
+// Pode ser outro projeto do Firebase (ex.: um projeto só de produção).
+export const environment = {
+  firebase: {
+    apiKey: 'SUA_API_KEY',
+    authDomain: 'seu-project-id.firebaseapp.com',
+    projectId: 'seu-project-id',
+    storageBucket: 'seu-project-id.firebasestorage.app',
+    messagingSenderId: '000000000000',
+    appId: '1:000000000000:web:0000000000000000000000',
+  },
+};</pre></div>
+  <div class="callout info">
+    <strong>Mesmo projeto, mesmos dados</strong>
+    <p>Usando o mesmo <code>projectId</code> da API .NET, as duas aplicações enxergam os mesmos alunos. Um <code>projectId</code> diferente aponta para outro banco, e a lista começa vazia.</p>
+  </div>
+</section>
+
+
+<!-- ============================================================ -->
+<section id="modelos">
+  <h2><span class="step">6</span>Tipos anônimos: por que não existe pasta <code>models</code></h2>
+  <p class="lead">Neste projeto o formato do aluno é escrito direto onde é usado, sem criar uma <code>interface</code>.</p>
+
+  <p>No TypeScript, o tipo de um objeto pode ser descrito <strong>na própria linha</strong>, entre chaves. Isso é um <strong>tipo anônimo</strong> (ou tipo literal de objeto): ele não tem nome, só a lista de campos.</p>
+<div class="code"><div class="label">Tipo anônimo</div><pre>// O parâmetro "aluno" precisa ter estes quatro campos, com estes tipos
+adicionar(aluno: { nome: string; email: string; matricula: string; idade: number }) {
+  ...
+}</pre></div>
+  <p>O mesmo poderia ser feito criando uma <code>interface</code> num arquivo separado e importando-a:</p>
+<div class="code"><div class="label">O mesmo com interface (não usado neste projeto)</div><pre>// models/aluno.ts
+export interface Aluno {
+  nome: string;
+  email: string;
+  matricula: string;
+  idade: number;
+}
+
+// aluno-service.ts
+import { Aluno } from '../models/aluno';
+adicionar(aluno: Aluno) { ... }</pre></div>
+  <table>
+    <tr><th></th><th>Tipo anônimo</th><th><code>interface</code></th></tr>
+    <tr><td><strong>Onde fica</strong></td><td>Na linha em que é usado</td><td>Num arquivo próprio, importado onde é usado</td></tr>
+    <tr><td><strong>Vantagem</strong></td><td>Menos arquivos e menos imports; quem lê vê os campos na hora</td><td>Escrito uma vez só; mudar um campo muda em todos os lugares</td></tr>
+    <tr><td><strong>Desvantagem</strong></td><td>Se o formato se repete, é preciso repetir (e manter iguais) as cópias</td><td>Mais um arquivo e mais um conceito para aprender</td></tr>
+  </table>
+  <p>Este guia usa tipos anônimos para manter o projeto pequeno. O formato do aluno aparece em poucos lugares: nos parâmetros de <code>adicionar</code> e <code>atualizar</code> (passo 8), no <code>ouvir</code> (passo 9) e no signal <code>alunos</code> da lista (passo 12).</p>
+
+  <div class="callout info">
+    <strong>O TypeScript compara pela forma, não pelo nome</strong>
+    <p>Um objeto é aceito se tiver os campos certos, com os tipos certos, venha de onde vier. Por isso o valor do formulário (<code>form.getRawValue()</code>, que tem <code>nome</code>, <code>email</code>, <code>matricula</code> e <code>idade</code>) pode ser passado direto para <code>adicionar()</code>, sem nenhuma conversão. Isso se chama <em>tipagem estrutural</em>.</p>
+  </div>
+  <div class="callout info">
+    <strong>Muitas vezes nem é preciso escrever o tipo</strong>
+    <p>Quando uma variável já nasce com valor, o TypeScript <strong>deduz</strong> o tipo sozinho (<em>inferência</em>). Em <code>opcoesFiltro = [{ valor: 'todos', rotulo: 'Todos' }, ...]</code>, ele entende que é uma lista de <code>{ valor: string; rotulo: string }</code>, e o editor já avisa se você escrever <code>opcao.rotullo</code>. O tipo só precisa ser escrito quando o valor inicial não diz tudo, como em <code>signal&lt;{ ... }[]&gt;([])</code>: uma lista vazia não revela o formato dos itens.</p>
+  </div>
+  <div class="callout warn">
+    <strong>Em projetos maiores</strong>
+    <p>Quando o mesmo formato aparece em muitos arquivos, o normal é criar uma <code>interface</code>. Aqui, os tipos anônimos são uma escolha didática.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="svc-firebase">
+  <h2><span class="step">7</span>Conexão com o Firebase e login anônimo</h2>
+  <p>Crie o arquivo <code>firebase.ts</code> dentro de <code>src/app</code> (no VS Code: botão direito na pasta <code>app</code> → <span class="ui">Novo arquivo</span>). Ele não é um componente nem um serviço, então não há comando <code>ng generate</code> para ele.</p>
+<div class="code"><div class="label">src/app/firebase.ts</div><button>Copiar</button><pre>import { initializeApp } from 'firebase/app';
+import { getAuth, signInAnonymously } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
+import { environment } from '../environments/environment';
+
+// Conecta o app ao projeto do Firebase (dados copiados do console)
+const app = initializeApp(environment.firebase);
+
+const auth = getAuth(app);
+
+// Banco de dados Cloud Firestore
+export const db = getFirestore(app);
+
+// As regras do Firestore só liberam acesso para usuários autenticados.
+// O login anônimo cria um usuário sem pedir e-mail nem senha.
+// Esta função roda UMA vez, quando o app inicia (veja app.config.ts).
+export async function entrarAnonimo() {
+  try {
+    await auth.authStateReady(); // espera o Firebase verificar se já existe um login salvo
+    if (!auth.currentUser) {
+      await signInAnonymously(auth);
+    }
+  } catch (erro) {
+    alert('Não foi possível entrar no Firebase: ' + erro);
+  }
+}</pre></div>
+  <table>
+    <tr><th>Trecho</th><th>Explicação</th></tr>
+    <tr><td><code>initializeApp(environment.firebase)</code></td><td>Conecta o SDK ao projeto do Firebase. Precisa acontecer <strong>uma vez</strong>, e acontece: o código solto de um arquivo roda só na primeira vez em que ele é importado, não importa quantos arquivos o importem.</td></tr>
+    <tr><td><code>getAuth(app)</code></td><td>O Firebase Authentication, que guarda quem está logado. Não tem <code>export</code> porque só este arquivo o usa.</td></tr>
+    <tr><td><code>export const db = getFirestore(app)</code></td><td>O banco Cloud Firestore (equivale ao <code>FirestoreDb</code> do .NET). Tem <code>export</code> porque o serviço de alunos (passo 8) precisa dele.</td></tr>
+    <tr><td><code>await auth.authStateReady()</code></td><td>Espera o SDK verificar se já existe um login salvo no navegador, de uma visita anterior. Sem essa espera, o código acharia que ninguém está logado e criaria um usuário anônimo novo a cada recarga da página.</td></tr>
+    <tr><td><code>if (!auth.currentUser)</code> → <code>signInAnonymously(auth)</code></td><td>Só faz login se ninguém estiver logado. O login anônimo cria um usuário sem pedir nada e satisfaz as regras do passo 2.3. <strong>Só funciona com a autenticação anônima habilitada no console</strong> (<a href="#auth-anonima">passo 2.2</a>).</td></tr>
+    <tr><td><code>try</code> / <code>catch</code> + <code>alert</code></td><td>Se o login falhar, avisa na hora, com o código do erro (ex.: <code>auth/admin-restricted-operation</code>). A aplicação abre mesmo assim, mas o Firestore recusa as consultas (passo 16).</td></tr>
+  </table>
+  <div class="callout info">
+    <strong>Quem chama <code>entrarAnonimo()</code>?</strong>
+    <p>O <code>app.config.ts</code> (passo 10.1), com <code>provideAppInitializer</code>. O Angular espera o login terminar <strong>antes de mostrar a primeira tela</strong>. Assim, quando a lista abre e consulta o Firestore, o usuário já está logado, e o serviço de alunos não precisa se preocupar com login.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="svc-crud">
+  <h2><span class="step">8</span>Serviço de alunos: CRUD</h2>
+  <p>O serviço reúne <strong>tudo</strong> o que fala com a coleção <code>Alunos</code>: as quatro operações do CRUD e a listagem em tempo real com filtros. O arquivo completo está abaixo; este passo explica o CRUD, e o passo 9 explica o tempo real.</p>
+<div class="code"><div class="label">Terminal</div><button>Copiar</button><pre>ng generate service services/aluno-service --skip-tests</pre></div>
+  <div class="code"><div class="label">src/app/services/aluno-service.ts</div><button>Copiar</button><pre>import { Service } from '@angular/core';
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import { db } from '../firebase';
+
+// Coleção "Alunos" no Firestore (o mesmo nome usado pela API .NET)
+const alunosRef = collection(db, 'Alunos');
+
+@Service()
+export class AlunoService {
+  // ===================== CRUD =====================
+
+  // CREATE: cria um documento com ID gerado pelo Firestore
+  async adicionar(aluno: { nome: string; email: string; matricula: string; idade: number }) {
+    await addDoc(alunosRef, {
+      ...aluno,
+      criadoEm: serverTimestamp(), // data/hora definida pelo servidor do Firebase
+    });
+  }
+
+  // READ: busca um aluno pelo ID (usado na tela de edição)
+  async buscar(id: string) {
+    const documento = await getDoc(doc(alunosRef, id));
+    return documento.data(); // undefined se o aluno não existir
+  }
+
+  // UPDATE: altera os campos do aluno
+  async atualizar(id: string, aluno: { nome: string; email: string; matricula: string; idade: number }) {
+    await updateDoc(doc(alunosRef, id), aluno);
+  }
+
+  // DELETE: apaga o aluno
+  async excluir(id: string) {
+    await deleteDoc(doc(alunosRef, id));
+  }
+
+  // ============ LISTAGEM EM TEMPO REAL ============
+
+  // onSnapshot abre um "ouvinte": chama aoReceber agora e DE NOVO
+  // sempre que um aluno for criado, alterado ou excluído no banco.
+  // Devolve uma função que, quando chamada, para de ouvir.
+  ouvir(
+    filtro: { 
+      tipo: string; 
+      texto: string; 
+      idadeMin: number; 
+      idadeMax: number; 
+      idades: string; 
+      limite: number 
+    },
+    aoReceber: (alunos: { id: string; nome: string; email: string; matricula: string; idade: number }[]) =&gt; void,
+    aoFalhar: (erro: Error) =&gt; void,
+  ) {
+    const consulta = this.montarConsulta(filtro);
+
+    return onSnapshot(
+      consulta,
+      (resultado) =&gt; {
+        const alunos = resultado.docs.map((documento) =&gt; ({
+          id: documento.id,
+          nome: documento.data()['nome'],
+          email: documento.data()['email'],
+          matricula: documento.data()['matricula'],
+          idade: documento.data()['idade'],
+        }));
+        aoReceber(alunos);
+      },
+      aoFalhar,
+    );
+  }
+
+  // Transforma o filtro escolhido na tela em uma consulta do Firestore.
+  // O comentário de cada caso mostra o equivalente em SQL.
+  private montarConsulta(filtro: { 
+    tipo: string; 
+    texto: string; 
+    idadeMin: number; 
+    idadeMax: number; 
+    idades: string; 
+    limite: number 
+  }) {
+    // "19, 21" -&gt; [19, 21]
+    const idades = filtro.idades.split(',').map((idade) =&gt; Number(idade));
+
+    switch (filtro.tipo) {
+      case 'nomeComeca': // WHERE nome LIKE 'texto%'
+        return query(alunosRef, where('nome', '&gt;=', filtro.texto), where('nome', '&lt;=', filtro.texto + ''));
+      case 'nomeIgual': // WHERE nome = texto
+        return query(alunosRef, where('nome', '==', filtro.texto));
+      case 'nomeDiferente': // WHERE nome &lt;&gt; texto
+        return query(alunosRef, where('nome', '!=', filtro.texto));
+      case 'idadeEntre': // WHERE idade &gt; min AND idade &lt;= max
+        return query(alunosRef, where('idade', '&gt;', filtro.idadeMin), where('idade', '&lt;=', filtro.idadeMax));
+      case 'idadeEm': // WHERE idade IN (...)
+        return query(alunosRef, where('idade', 'in', idades));
+      case 'idadeForaDe': // WHERE idade NOT IN (...)
+        return query(alunosRef, where('idade', 'not-in', idades));
+      case 'ordemDesc': // ORDER BY nome DESC
+        return query(alunosRef, orderBy('nome', 'desc'));
+      case 'limite': // ORDER BY nome LIMIT n
+        return query(alunosRef, orderBy('nome'), limit(filtro.limite));
+      default: // 'todos': ORDER BY nome
+        return query(alunosRef, orderBy('nome'));
+    }
+  }
+}</pre></div>
+
+  <h3>8.1 Referências: coleção e documento</h3>
+  <ul>
+    <li><code>const alunosRef = collection(db, 'Alunos')</code> aponta para a coleção. Fica fora da classe porque é criada uma vez só e usada por todos os métodos.</li>
+    <li><code>doc(alunosRef, id)</code> aponta para um documento específico da coleção.</li>
+    <li>Criar uma referência não acessa o banco; só as funções abaixo acessam.</li>
+  </ul>
+
+  <h3>8.2 As quatro operações</h3>
+  <table>
+    <tr><th>Método</th><th>Função do SDK</th><th>O que faz</th><th>Equivalente no .NET</th></tr>
+    <tr><td><code>adicionar</code></td><td><code>addDoc(colecao, dados)</code></td><td>Cria um documento com <strong>ID automático</strong>.</td><td><code>Collection.AddAsync()</code></td></tr>
+    <tr><td><code>buscar</code></td><td><code>getDoc(ref)</code></td><td>Lê um documento. <code>documento.data()</code> devolve os campos, ou <code>undefined</code> se ele não existir (não é erro).</td><td><code>GetSnapshotAsync()</code></td></tr>
+    <tr><td><code>atualizar</code></td><td><code>updateDoc(ref, dados)</code></td><td>Altera só os campos enviados; os outros (como <code>criadoEm</code>) ficam intactos. Se o documento não existir, falha com <code>not-found</code>.</td><td><code>SetAsync(..., SetOptions.MergeAll)</code></td></tr>
+    <tr><td><code>excluir</code></td><td><code>deleteDoc(ref)</code></td><td>Apaga o documento. Não dá erro se ele já não existir.</td><td><code>DeleteAsync()</code></td></tr>
+  </table>
+
+  <h3>8.3 Detalhes importantes</h3>
+  <ul>
+    <li><strong><code>serverTimestamp()</code></strong>: não envia a hora do computador do usuário. É um marcador que o servidor do Firebase troca pela hora dele no momento da gravação. A regra <code>criadoEm == request.time</code> (passo 2.3) exige isso.</li>
+    <li><strong><code>{ ...aluno, criadoEm: ... }</code></strong>: copia os quatro campos do aluno para um objeto novo e acrescenta o <code>criadoEm</code>.</li>
+    <li><strong>Promises</strong>: as funções do SDK devolvem <code>Promise</code>, e o serviço usa <code>async</code>/<code>await</code>. Os erros não são tratados aqui: eles "sobem" para as telas, que usam <code>try</code>/<code>catch</code> para mostrá-los.</li>
+    <li><strong>Sem login aqui</strong>: o login anônimo já aconteceu na abertura da aplicação (passo 7).</li>
+    <li><strong>Tipos anônimos nos parâmetros</strong>: <code>aluno: { nome: string; email: string; matricula: string; idade: number }</code> diz exatamente o que precisa ser enviado. É o mesmo formato que o formulário do passo 13 produz.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="svc-rt">
+  <h2><span class="step">9</span>Tempo real e filtros</h2>
+  <p class="lead">O coração da aplicação: uma consulta ao Firestore que <strong>continua aberta</strong> e avisa cada mudança. O código já está no arquivo do passo 8, nos métodos <code>ouvir</code> e <code>montarConsulta</code>.</p>
+
+  <h3>9.1 Como o tempo real funciona</h3>
+  <ol class="steps">
+    <li><strong><code>onSnapshot(consulta, aoReceber, aoFalhar)</code></strong> abre um <em>ouvinte</em>. Na hora, ele entrega o resultado atual da consulta. Depois, a cada documento que é criado, alterado ou removido <strong>e que afeta o resultado</strong>, entrega o resultado de novo, já atualizado. Não importa quem fez a alteração: esta aba, outra aba, outro computador, o console do Firebase ou a API .NET.</li>
+    <li>A cada entrega, <code>resultado.docs</code> traz a <strong>lista completa e atual</strong> de documentos. O <code>map</code> transforma cada documento num objeto simples (<code>{ id, nome, email, matricula, idade }</code>), e a lista é entregue à tela pela função <code>aoReceber</code>.</li>
+    <li><strong>Funções como parâmetro</strong>: <code>aoReceber</code> e <code>aoFalhar</code> são funções que a <strong>tela</strong> passa para o serviço (o nome técnico é <em>callback</em>). O serviço não sabe o que a tela faz com os alunos: ele só chama a função quando os dados chegam.</li>
+    <li>O <code>onSnapshot</code> devolve uma <strong>função que desliga o ouvinte</strong>, e o <code>ouvir</code> a devolve para a tela. A tela a chama ao trocar de filtro e ao sair da página (passo 12). Enquanto ela não for chamada, a conexão fica aberta.</li>
+  </ol>
+
+  <div class="callout ok">
+    <strong>Compensação de latência: a tela muda antes do servidor responder</strong>
+    <p>Quando esta aba grava (<code>addDoc</code>, <code>updateDoc</code>, <code>deleteDoc</code>), o SDK aplica a mudança primeiro no cache local e avisa o ouvinte <strong>na hora</strong>; só depois o servidor confirma. Por isso a exclusão parece instantânea. Se o servidor recusar a gravação (ex.: regra negando), o SDK desfaz a mudança na tela e a promise da operação falha.</p>
+  </div>
+
+  <div class="callout info">
+    <strong>O ouvinte acompanha o resultado da consulta, não a coleção inteira</strong>
+    <p>Com o filtro "Idade entre 18 e 25", alterar a idade de um aluno de 22 para 30 faz ele <strong>sumir da tabela</strong>: o documento continua no banco, mas deixou de atender ao filtro.</p>
+  </div>
+
+  <h3>9.2 Os filtros: o mesmo do repositório .NET, em JavaScript</h3>
+  <p>O método <code>montarConsulta</code> recebe os valores do formulário de filtro e devolve a consulta correspondente, com um <code>switch</code> no tipo escolhido. Ele reproduz as consultas do <code>RepositoryAlunoFb</code> (passo 10.9 do guia da API). A sintaxe muda, mas os operadores e as regras são os mesmos:</p>
+  <table>
+    <tr><th>Filtro na tela</th><th>Firebase JS (Angular)</th><th>Google.Cloud.Firestore (.NET)</th></tr>
+    <tr><td>Nome começa com</td><td><code>where('nome', '&gt;=', t), where('nome', '&lt;=', t + '\uf8ff')</code></td><td><code>ListByNomeAsync</code></td></tr>
+    <tr><td>Nome igual a</td><td><code>where('nome', '==', t)</code></td><td><code>ListWhereEqualsAsync</code></td></tr>
+    <tr><td>Nome diferente de</td><td><code>where('nome', '!=', t)</code></td><td><code>ListWhereNotEqualsAsync</code></td></tr>
+    <tr><td>Idade entre</td><td><code>where('idade', '&gt;', a), where('idade', '&lt;=', b)</code></td><td><code>ListWhereGreaterThan_WhereLessThanOrEqualToAsync</code></td></tr>
+    <tr><td>Idade está na lista</td><td><code>where('idade', 'in', [..])</code></td><td><code>ListWhereInAsync</code></td></tr>
+    <tr><td>Idade não está na lista</td><td><code>where('idade', 'not-in', [..])</code></td><td><code>ListWhereNotInAsync</code></td></tr>
+    <tr><td>Todos (A → Z)</td><td><code>orderBy('nome')</code></td><td><code>ListOrderAsync</code></td></tr>
+    <tr><td>Todos (Z → A)</td><td><code>orderBy('nome', 'desc')</code></td><td><code>ListOrderDescAsync</code></td></tr>
+    <tr><td>Primeiros N</td><td><code>orderBy('nome'), limit(n)</code></td><td><code>ListLimitAndOrderAsync</code></td></tr>
+  </table>
+  <p>A lista de idades é digitada como texto (<code>"19, 21"</code>) e convertida em números com <code>split(',')</code> e <code>Number</code>. Os filtros de array (<code>array-contains</code>, <code>array-contains-any</code>) ficaram de fora, porque o aluno não tem campo do tipo array.</p>
+
+  <div class="callout warn">
+    <strong>Regras que valem aqui também</strong>
+    <ul>
+      <li><code>in</code> aceita até 30 valores; <code>not-in</code>, até 10; <code>limit</code> precisa ser maior que zero. Fora disso, o Firestore recusa a consulta antes de enviá-la, e a tela mostra "Filtro inválido".</li>
+      <li><code>!=</code>, <code>not-in</code> e <code>orderBy</code> deixam de fora os documentos que <strong>não têm</strong> o campo.</li>
+      <li>Texto diferencia maiúsculas de minúsculas: "Mar" encontra "Maria", "mar" não.</li>
+      <li>Cada filtro usa um único campo, então nenhum precisa de índice composto. Se você combinar campos diferentes (ex.: <code>where('nome', ...)</code> + <code>orderBy('idade')</code>), o Firestore recusa com a mensagem <em>"The query requires an index"</em>, que traz o link para criar o índice.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="rotas">
+  <h2><span class="step">10</span>Configuração da aplicação e rotas</h2>
+
+  <h3>10.1 Providers</h3>
+  <div class="code"><div class="label">src/app/app.config.ts</div><button>Copiar</button><pre>import { ApplicationConfig, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { routes } from './app.routes';
+import { entrarAnonimo } from './firebase';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    // withComponentInputBinding: o ":id" da rota chega no input() "id" do componente
+    provideRouter(routes, withComponentInputBinding()),
+    // Faz o login anônimo no Firebase antes de abrir a primeira tela
+    provideAppInitializer(() =&gt; entrarAnonimo()),
+  ],
+};</pre></div>
+  <ul>
+    <li><code>withComponentInputBinding()</code>: o parâmetro <code>:id</code> da rota chega automaticamente no <code>input()</code> chamado <code>id</code> do componente, sem precisar de <code>ActivatedRoute</code>.</li>
+    <li><code>provideAppInitializer(() =&gt; entrarAnonimo())</code>: roda a função antes de exibir a primeira tela. Como ela devolve uma promise, o Angular <strong>espera</strong> o login terminar. É o que garante que o usuário já está logado quando a lista consulta o Firestore.</li>
+    <li>Não há <code>provideHttpClient()</code>: a aplicação não faz chamadas HTTP próprias, porque toda a comunicação passa pelo SDK do Firebase.</li>
+  </ul>
+
+  <h3>10.2 Rotas</h3>
+  <p>Gere as duas telas (o conteúdo delas vem nos passos 12 e 13):</p>
+<div class="code"><div class="label">Terminal</div><button>Copiar</button><pre>ng generate component pages/aluno-lista --skip-tests
+ng generate component pages/aluno-form --skip-tests</pre></div>
+  <div class="code"><div class="label">src/app/app.routes.ts</div><button>Copiar</button><pre>import { Routes } from '@angular/router';
+import { AlunoForm } from './pages/aluno-form/aluno-form';
+import { AlunoLista } from './pages/aluno-lista/aluno-lista';
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'alunos', pathMatch: 'full' },
+  { path: 'alunos', title: 'Alunos', component: AlunoLista },
+  { path: 'alunos/novo', title: 'Novo aluno', component: AlunoForm },
+  { path: 'alunos/:id/editar', title: 'Editar aluno', component: AlunoForm },
+  { path: '**', redirectTo: 'alunos' },
+];</pre></div>
+  <ul>
+    <li><code>component: AlunoLista</code> diz qual tela mostrar em cada endereço.</li>
+    <li>A mesma tela <code>AlunoForm</code> atende <code>novo</code> e <code>:id/editar</code>; ela descobre o modo pelo <code>id</code>.</li>
+    <li><code>title</code> define o título da aba do navegador.</li>
+    <li><code>'**'</code> pega qualquer endereço não listado e manda para a lista.</li>
+  </ul>
+  <div class="callout info">
+    <strong>E o <em>lazy loading</em>?</strong>
+    <p>Em aplicações grandes, cada tela costuma ser carregada sob demanda, com <code>loadComponent: () =&gt; import('...')</code>. Aqui, como são só duas telas e o Firebase já é carregado na abertura, <code>component</code> é mais simples e não faz diferença prática.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="layout">
+  <h2><span class="step">11</span>Layout: navbar e área de conteúdo</h2>
+  <p>Substitua o conteúdo gerado em <code>app.ts</code> e <code>app.html</code> (a página de boas-vindas):</p>
+  <div class="code"><div class="label">src/app/app.ts</div><button>Copiar</button><pre>import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+@Component({
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  selector: 'app-root',
+  styleUrl: './app.scss',
+  templateUrl: './app.html',
+})
+export class App {}</pre></div>
+  <div class="code"><div class="label">src/app/app.html</div><button>Copiar</button><pre>&lt;nav class="navbar navbar-expand bg-dark mb-4" data-bs-theme="dark"&gt;
+  &lt;div class="container"&gt;
+    &lt;a class="navbar-brand" routerLink="/alunos"&gt;
+      &lt;i class="bi bi-fire text-warning"&gt;&lt;/i&gt; Alunos Firebase
+    &lt;/a&gt;
+    &lt;ul class="navbar-nav"&gt;
+      &lt;li class="nav-item"&gt;
+        &lt;a class="nav-link" routerLink="/alunos" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"&gt;Lista&lt;/a&gt;
+      &lt;/li&gt;
+      &lt;li class="nav-item"&gt;
+        &lt;a class="nav-link" routerLink="/alunos/novo" routerLinkActive="active"&gt;Novo&lt;/a&gt;
+      &lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/div&gt;
+&lt;/nav&gt;
+
+&lt;main class="container pb-5"&gt;
+  &lt;router-outlet /&gt;
+&lt;/main&gt;</pre></div>
+  <ul>
+    <li><code>&lt;router-outlet /&gt;</code> é onde a tela da rota atual é exibida.</li>
+    <li><code>routerLinkActive="active"</code> aplica a classe <code>active</code> do Bootstrap no link da página atual.</li>
+    <li><code>data-bs-theme="dark"</code> deixa a navbar no tema escuro do Bootstrap 5.3.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="lista">
+  <h2><span class="step">12</span>Tela de listagem: filtros, tempo real e exclusão</h2>
+
+  <h3>12.1 Componente</h3>
+  <div class="code"><div class="label">src/app/pages/aluno-lista/aluno-lista.ts</div><button>Copiar</button><pre>import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { AlunoService } from '../../services/aluno-service';
+
+@Component({
+  imports: [ReactiveFormsModule, RouterLink],
+  selector: 'app-aluno-lista',
+  styleUrl: './aluno-lista.scss',
+  templateUrl: './aluno-lista.html',
+})
+export class AlunoLista implements OnInit, OnDestroy {
+  private readonly alunoService = inject(AlunoService);
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  // Opções do &lt;select&gt; de filtro: "valor" vai para o código, "rotulo" aparece na tela
+  protected readonly opcoesFiltro = [
+    { valor: 'todos', rotulo: 'Todos (ordem A → Z)' },
+    { valor: 'nomeComeca', rotulo: 'Nome começa com' },
+    { valor: 'nomeIgual', rotulo: 'Nome igual a' },
+    { valor: 'nomeDiferente', rotulo: 'Nome diferente de' },
+    { valor: 'idadeEntre', rotulo: 'Idade entre' },
+    { valor: 'idadeEm', rotulo: 'Idade está na lista' },
+    { valor: 'idadeForaDe', rotulo: 'Idade não está na lista' },
+    { valor: 'ordemDesc', rotulo: 'Todos (ordem Z → A)' },
+    { valor: 'limite', rotulo: 'Primeiros N (ordem A → Z)' },
+  ];
+
+  // Campos do formulário de filtro (com os valores iniciais)
+  protected readonly formFiltro = this.fb.group({
+    tipo: 'todos',
+    texto: '',
+    idadeMin: 18,
+    idadeMax: 25,
+    idades: '19, 21',
+    limite: 5,
+  });
+
+  // signal: quando o valor muda, a tela é atualizada automaticamente
+  protected readonly alunos = signal&lt;{ id: string; nome: string; email: string; matricula: string; idade: number }[]&gt;([]);
+  protected readonly carregando = signal(true);
+  protected readonly erro = signal('');
+
+  // Função devolvida pelo onSnapshot; chamá-la desliga o tempo real
+  private pararDeOuvir?: () =&gt; void;
+
+  // Ao abrir a tela: começa a ouvir os alunos
+  ngOnInit() {
+    this.aplicarFiltro();
+  }
+
+  // Ao sair da tela: para de ouvir (senão a conexão fica aberta)
+  ngOnDestroy() {
+    this.pararDeOuvir?.();
+  }
+
+  protected aplicarFiltro() {
+    this.pararDeOuvir?.(); // desliga o ouvinte do filtro anterior
+    this.carregando.set(true);
+    this.erro.set('');
+
+    try {
+      this.pararDeOuvir = this.alunoService.ouvir(
+        this.formFiltro.getRawValue(),
+        // Chamado agora e a cada alteração no banco
+        (alunos) =&gt; {
+          this.alunos.set(alunos);
+          this.carregando.set(false);
+        },
+        // Chamado se a consulta falhar (ex.: regras do Firestore ou índice faltando)
+        (erro) =&gt; {
+          this.erro.set(erro.message);
+          this.carregando.set(false);
+        },
+      );
+    } catch (erro) {
+      // Consulta recusada antes de ir ao banco (ex.: mais de 30 idades no "in" ou quantidade 0)
+      this.erro.set('Filtro inválido: ' + erro);
+      this.carregando.set(false);
+    }
+  }
+
+  protected limparFiltro() {
+    this.formFiltro.reset(); // volta aos valores iniciais
+    this.aplicarFiltro();
+  }
+
+  protected async excluir(aluno: { id: string; nome: string }) {
+    if (!confirm(`Excluir o aluno "${aluno.nome}"?`)) {
+      return;
+    }
+    try {
+      await this.alunoService.excluir(aluno.id);
+      // Não precisa recarregar a lista: o onSnapshot avisa a exclusão sozinho.
+    } catch (erro) {
+      this.erro.set('Erro ao excluir: ' + erro);
+    }
+  }
+}</pre></div>
+
+  <h3>12.2 Como as peças se encaixam</h3>
+  <ol class="steps">
+    <li><strong><code>opcoesFiltro</code></strong>: as opções do <code>&lt;select&gt;</code>. <code>valor</code> é o que o código usa (no <code>switch</code> do <code>montarConsulta</code>); <code>rotulo</code> é o texto que aparece na tela. Não tem tipo escrito: o TypeScript deduz <code>{ valor: string; rotulo: string }[]</code> sozinho (passo 6).</li>
+    <li><strong><code>formFiltro</code></strong>: um formulário reativo com <strong>todos</strong> os campos possíveis de filtro. O template mostra só os campos do tipo escolhido.</li>
+    <li><strong><code>alunos</code></strong>: o signal com a lista exibida na tabela. Aqui o tipo anônimo precisa ser escrito, porque a lista começa vazia (<code>[]</code>) e não revela o formato dos itens.</li>
+    <li><strong><code>ngOnInit</code></strong>: ao abrir a tela, chama <code>aplicarFiltro()</code>, que abre o primeiro ouvinte com o filtro inicial ("Todos").</li>
+    <li><strong><code>aplicarFiltro</code></strong>:
+      <ul>
+        <li>primeiro chama <code>pararDeOuvir?.()</code> para <strong>fechar o ouvinte anterior</strong>. Sem isso, os dois ouvintes continuariam ativos e a tabela piscaria entre os resultados dos dois filtros. O <code>?.</code> só chama a função se ela existir (na primeira vez ainda não existe);</li>
+        <li>depois chama <code>ouvir()</code> com os valores do formulário (<code>getRawValue()</code>) e duas funções: a primeira grava a lista no signal <code>alunos</code>, e a segunda mostra o erro;</li>
+        <li>guarda em <code>pararDeOuvir</code> a função que desliga o novo ouvinte;</li>
+        <li>o <code>try</code>/<code>catch</code> pega as consultas que o Firestore recusa antes mesmo de enviar (ex.: 31 idades no "in").</li>
+      </ul>
+    </li>
+    <li><strong>Do Firestore à tela</strong>: a cada mudança no banco, o <code>onSnapshot</code> chama a primeira função, que faz <code>this.alunos.set(alunos)</code>. Como a aplicação é <em>zoneless</em>, é essa mudança de signal que faz a tabela ser redesenhada.</li>
+    <li><strong><code>ngOnDestroy</code></strong>: ao sair da tela (por exemplo, para cadastrar um aluno), fecha o ouvinte. Sem isso a conexão ficaria aberta, consumindo rede e leituras cobradas pelo Firestore.</li>
+    <li><strong><code>excluir</code></strong>: chama o serviço e <strong>não recarrega a lista</strong>. O ouvinte recebe a remoção e a linha some sozinha. É o tempo real em ação.</li>
+  </ol>
+  <p>O caminho completo de um dado, do Firestore até a tabela, está desenhado em <a href="#ref-pipeline">17.5</a>.</p>
+
+  <h3>12.3 Template</h3>
+  <div class="code"><div class="label">src/app/pages/aluno-lista/aluno-lista.html</div><button>Copiar</button><pre>&lt;!-- Cabeçalho --&gt;
+&lt;div class="d-flex justify-content-between align-items-center mb-3"&gt;
+  &lt;div&gt;
+    &lt;h1 class="h3 mb-0"&gt;Alunos&lt;/h1&gt;
+    &lt;small class="text-body-secondary"&gt;Lista atualizada em tempo real pelo Cloud Firestore&lt;/small&gt;
+  &lt;/div&gt;
+  &lt;a routerLink="/alunos/novo" class="btn btn-primary"&gt;&lt;i class="bi bi-plus-lg"&gt;&lt;/i&gt; Novo aluno&lt;/a&gt;
+&lt;/div&gt;
+
+&lt;!-- Filtros --&gt;
+&lt;form class="card card-body mb-3" [formGroup]="formFiltro" (ngSubmit)="aplicarFiltro()"&gt;
+  &lt;div class="row g-2 align-items-end"&gt;
+    &lt;div class="col-md-4"&gt;
+      &lt;label class="form-label" for="tipo"&gt;Filtro&lt;/label&gt;
+      &lt;select id="tipo" class="form-select" formControlName="tipo"&gt;
+        @for (opcao of opcoesFiltro; track opcao.valor) {
+          &lt;option [value]="opcao.valor"&gt;{{ opcao.rotulo }}&lt;/option&gt;
+        }
+      &lt;/select&gt;
+    &lt;/div&gt;
+
+    &lt;!-- Cada filtro mostra só os campos de que precisa --&gt;
+    @let tipo = formFiltro.value.tipo;
+
+    @if (tipo === 'nomeComeca' || tipo === 'nomeIgual' || tipo === 'nomeDiferente') {
+      &lt;div class="col-md-4"&gt;
+        &lt;label class="form-label" for="texto"&gt;Nome&lt;/label&gt;
+        &lt;input id="texto" class="form-control" formControlName="texto" placeholder="Ex.: Mar" /&gt;
+      &lt;/div&gt;
+    }
+
+    @if (tipo === 'idadeEntre') {
+      &lt;div class="col-6 col-md-2"&gt;
+        &lt;label class="form-label" for="idadeMin"&gt;Maior que&lt;/label&gt;
+        &lt;input id="idadeMin" type="number" class="form-control" formControlName="idadeMin" /&gt;
+      &lt;/div&gt;
+      &lt;div class="col-6 col-md-2"&gt;
+        &lt;label class="form-label" for="idadeMax"&gt;Até (inclusive)&lt;/label&gt;
+        &lt;input id="idadeMax" type="number" class="form-control" formControlName="idadeMax" /&gt;
+      &lt;/div&gt;
+    }
+
+    @if (tipo === 'idadeEm' || tipo === 'idadeForaDe') {
+      &lt;div class="col-md-4"&gt;
+        &lt;label class="form-label" for="idades"&gt;Idades (separadas por vírgula)&lt;/label&gt;
+        &lt;input id="idades" class="form-control" formControlName="idades" placeholder="19, 21" /&gt;
+      &lt;/div&gt;
+    }
+
+    @if (tipo === 'limite') {
+      &lt;div class="col-md-2"&gt;
+        &lt;label class="form-label" for="limite"&gt;Quantidade&lt;/label&gt;
+        &lt;input id="limite" type="number" min="1" class="form-control" formControlName="limite" /&gt;
+      &lt;/div&gt;
+    }
+
+    &lt;div class="col-md-auto d-flex gap-2"&gt;
+      &lt;button type="submit" class="btn btn-outline-primary"&gt;&lt;i class="bi bi-funnel"&gt;&lt;/i&gt; Aplicar&lt;/button&gt;
+      &lt;button type="button" class="btn btn-outline-secondary" (click)="limparFiltro()"&gt;Limpar&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/form&gt;
+
+&lt;!-- Mensagem de erro --&gt;
+@if (erro()) {
+  &lt;div class="alert alert-danger"&gt;&lt;i class="bi bi-exclamation-triangle"&gt;&lt;/i&gt; {{ erro() }}&lt;/div&gt;
+}
+
+&lt;!-- Tabela --&gt;
+&lt;div class="card"&gt;
+  &lt;table class="table table-hover align-middle mb-0"&gt;
+    &lt;thead class="table-light"&gt;
+      &lt;tr&gt;
+        &lt;th&gt;Nome&lt;/th&gt;
+        &lt;th&gt;E-mail&lt;/th&gt;
+        &lt;th&gt;Matrícula&lt;/th&gt;
+        &lt;th class="text-end"&gt;Idade&lt;/th&gt;
+        &lt;th class="text-end"&gt;Ações&lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      @if (carregando()) {
+        &lt;tr&gt;
+          &lt;td colspan="5" class="text-center py-4"&gt;
+            &lt;span class="spinner-border spinner-border-sm"&gt;&lt;/span&gt; Carregando...
+          &lt;/td&gt;
+        &lt;/tr&gt;
+      } @else {
+        @for (aluno of alunos(); track aluno.id) {
+          &lt;tr&gt;
+            &lt;td&gt;{{ aluno.nome }}&lt;/td&gt;
+            &lt;td&gt;{{ aluno.email }}&lt;/td&gt;
+            &lt;td&gt;{{ aluno.matricula }}&lt;/td&gt;
+            &lt;td class="text-end"&gt;{{ aluno.idade }}&lt;/td&gt;
+            &lt;td class="text-end text-nowrap"&gt;
+              &lt;a [routerLink]="['/alunos', aluno.id, 'editar']" class="btn btn-sm btn-outline-secondary" title="Editar"&gt;
+                &lt;i class="bi bi-pencil"&gt;&lt;/i&gt;
+              &lt;/a&gt;
+              &lt;button type="button" class="btn btn-sm btn-outline-danger ms-1" title="Excluir" (click)="excluir(aluno)"&gt;
+                &lt;i class="bi bi-trash"&gt;&lt;/i&gt;
+              &lt;/button&gt;
+            &lt;/td&gt;
+          &lt;/tr&gt;
+        } @empty {
+          &lt;tr&gt;
+            &lt;td colspan="5" class="text-center text-body-secondary py-4"&gt;Nenhum aluno encontrado.&lt;/td&gt;
+          &lt;/tr&gt;
+        }
+      }
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+  &lt;div class="card-footer small text-body-secondary"&gt;{{ alunos().length }} aluno(s)&lt;/div&gt;
+&lt;/div&gt;</pre></div>
+  <ul>
+    <li>O template usa o <strong>controle de fluxo nativo</strong>: <code>@if</code>, <code>@for</code> (com <code>track</code>, obrigatório, para o Angular saber qual linha é qual), <code>@empty</code> e <code>@else</code>.</li>
+    <li><code>@let tipo = formFiltro.value.tipo;</code> cria uma variável no template com o tipo de filtro escolhido. Os <code>@if</code> abaixo usam essa variável para mostrar só os campos daquele filtro. Ao trocar a opção do <code>&lt;select&gt;</code>, o Angular redesenha a tela e os campos mudam na hora.</li>
+    <li><code>track aluno.id</code> faz com que, quando chega uma atualização, só as linhas que mudaram sejam redesenhadas.</li>
+    <li>Signals são lidos com parênteses no template: <code>alunos()</code>, <code>erro()</code>, <code>carregando()</code>.</li>
+    <li>Classes do Bootstrap usadas: <code>card</code>, <code>table table-hover</code>, <code>form-select</code>, <code>form-control</code>, <code>btn</code>, <code>alert</code>, <code>spinner-border</code> e o grid <code>row</code>/<code>col-*</code>.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="form">
+  <h2><span class="step">13</span>Tela de cadastro e edição</h2>
+
+  <h3>13.1 Componente</h3>
+  <div class="code"><div class="label">src/app/pages/aluno-form/aluno-form.ts</div><button>Copiar</button><pre>import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AlunoService } from '../../services/aluno-service';
+
+@Component({
+  imports: [ReactiveFormsModule, RouterLink],
+  selector: 'app-aluno-form',
+  styleUrl: './aluno-form.scss',
+  templateUrl: './aluno-form.html',
+})
+export class AlunoForm implements OnInit {
+  private readonly alunoService = inject(AlunoService);
+  private readonly router = inject(Router);
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  // Vem da rota "alunos/:id/editar". Vazio = cadastro de um aluno novo.
+  readonly id = input&lt;string&gt;();
+
+  // Mesmas validações das regras do Firestore
+  protected readonly form = this.fb.group({
+    nome: ['', [Validators.required, Validators.maxLength(200)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(200)]],
+    matricula: ['', [Validators.required, Validators.maxLength(50)]],
+    idade: [18, [Validators.required, Validators.min(0), Validators.max(150), Validators.pattern(/^\d+$/)]],
+  });
+
+  protected readonly salvando = signal(false);
+  protected readonly erro = signal('');
+
+  // Na edição, carrega os dados do aluno no formulário
+  async ngOnInit() {
+    const id = this.id();
+    if (!id) {
+      return;
+    }
+    try {
+      const aluno = await this.alunoService.buscar(id);
+      if (aluno) {
+        this.form.patchValue(aluno);
+      } else {
+        this.erro.set('Aluno não encontrado.');
+      }
+    } catch (erro) {
+      this.erro.set('Erro ao carregar: ' + erro);
+    }
+  }
+
+  // true quando o campo foi tocado e está inválido (deixa a borda vermelha)
+  protected invalido(campo: string) {
+    const controle = this.form.get(campo);
+    return !!controle &amp;&amp; controle.touched &amp;&amp; controle.invalid;
+  }
+
+  protected async salvar() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched(); // mostra os erros de todos os campos
+      return;
+    }
+
+    const aluno = this.form.getRawValue();
+    const id = this.id();
+
+    this.erro.set('');
+    this.salvando.set(true);
+    try {
+      if (id) {
+        await this.alunoService.atualizar(id, aluno);
+      } else {
+        await this.alunoService.adicionar(aluno);
+      }
+      // Não precisa avisar a lista: ela se atualiza sozinha pelo onSnapshot.
+      await this.router.navigate(['/alunos']);
+    } catch (erro) {
+      this.erro.set('Erro ao salvar: ' + erro);
+    } finally {
+      this.salvando.set(false);
+    }
+  }
+}</pre></div>
+  <ul>
+    <li><strong><code>id = input&lt;string&gt;()</code></strong>: com <code>withComponentInputBinding()</code>, recebe o <code>:id</code> da rota. Em <code>/alunos/novo</code> ele fica <code>undefined</code> e a tela entra no modo "novo".</li>
+    <li><strong><code>ngOnInit</code></strong>: no modo edição, lê o documento com <code>buscar()</code> (<code>getDoc</code>) e preenche o formulário com <code>patchValue</code>. O documento também tem o campo <code>criadoEm</code>, mas o <code>patchValue</code> ignora os campos que não existem no formulário.</li>
+    <li><strong>Validações</strong>: as mesmas da função <code>alunoValido</code> das regras (passo 2.3). O <code>Validators.pattern(/^\d+$/)</code> na idade garante um número inteiro, porque a regra exige <code>is int</code>. As validações do Angular dão retorno imediato ao usuário; as regras são a garantia.</li>
+    <li><strong><code>NonNullableFormBuilder</code></strong>: os campos nunca ficam <code>null</code>. Por isso <code>getRawValue()</code> devolve exatamente <code>{ nome: string; email: string; matricula: string; idade: number }</code>, o tipo anônimo que <code>adicionar()</code> e <code>atualizar()</code> esperam (passo 6).</li>
+    <li><strong><code>invalido(campo)</code></strong>: pega o campo pelo nome com <code>form.get(campo)</code> e diz se ele deve ficar vermelho. O <code>!!controle &amp;&amp;</code> evita erro se o nome estiver errado.</li>
+    <li><strong>Salvar</strong>: chama <code>adicionar</code> ou <code>atualizar</code> e volta para a lista, que já terá a mudança pelo tempo real. Em caso de erro, mostra a mensagem do Firebase.</li>
+    <li><strong><code>finally</code></strong>: desliga o "salvando" tanto no sucesso quanto no erro.</li>
+  </ul>
+  <div class="callout info">
+    <strong>Salvar sem internet</strong>
+    <p>Offline, o SDK guarda a gravação e a mostra na hora em quem está ouvindo nesta aba, mas a promise do <code>addDoc</code>/<code>updateDoc</code> só termina quando o servidor confirmar. Por isso o botão fica em "salvando" até a conexão voltar; nesse momento, a gravação é enviada automaticamente.</p>
+  </div>
+
+  <h3>13.2 Template</h3>
+  <div class="code"><div class="label">src/app/pages/aluno-form/aluno-form.html</div><button>Copiar</button><pre>&lt;div class="row justify-content-center"&gt;
+  &lt;div class="col-lg-7"&gt;
+    &lt;h1 class="h3 mb-3"&gt;{{ id() ? 'Editar aluno' : 'Novo aluno' }}&lt;/h1&gt;
+
+    @if (erro()) {
+      &lt;div class="alert alert-danger"&gt;&lt;i class="bi bi-exclamation-triangle"&gt;&lt;/i&gt; {{ erro() }}&lt;/div&gt;
+    }
+
+    &lt;form class="card card-body" [formGroup]="form" (ngSubmit)="salvar()" novalidate&gt;
+      &lt;div class="mb-3"&gt;
+        &lt;label class="form-label" for="nome"&gt;Nome&lt;/label&gt;
+        &lt;input id="nome" class="form-control" formControlName="nome" [class.is-invalid]="invalido('nome')" /&gt;
+        &lt;div class="invalid-feedback"&gt;Informe o nome (até 200 caracteres).&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class="mb-3"&gt;
+        &lt;label class="form-label" for="email"&gt;E-mail&lt;/label&gt;
+        &lt;input id="email" type="email" class="form-control" formControlName="email" [class.is-invalid]="invalido('email')" /&gt;
+        &lt;div class="invalid-feedback"&gt;Informe um e-mail válido.&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class="row"&gt;
+        &lt;div class="col-md-8 mb-3"&gt;
+          &lt;label class="form-label" for="matricula"&gt;Matrícula&lt;/label&gt;
+          &lt;input id="matricula" class="form-control" formControlName="matricula" [class.is-invalid]="invalido('matricula')" /&gt;
+          &lt;div class="invalid-feedback"&gt;Informe a matrícula (até 50 caracteres).&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="col-md-4 mb-3"&gt;
+          &lt;label class="form-label" for="idade"&gt;Idade&lt;/label&gt;
+          &lt;input id="idade" type="number" class="form-control" formControlName="idade" [class.is-invalid]="invalido('idade')" /&gt;
+          &lt;div class="invalid-feedback"&gt;Idade inteira entre 0 e 150.&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class="d-flex gap-2"&gt;
+        &lt;button type="submit" class="btn btn-primary" [disabled]="salvando()"&gt;
+          @if (salvando()) {
+            &lt;span class="spinner-border spinner-border-sm"&gt;&lt;/span&gt;
+          } @else {
+            &lt;i class="bi bi-check-lg"&gt;&lt;/i&gt;
+          }
+          Salvar
+        &lt;/button&gt;
+        &lt;a routerLink="/alunos" class="btn btn-outline-secondary"&gt;Cancelar&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre></div>
+  <ul>
+    <li><code>[class.is-invalid]="invalido('nome')"</code> liga a classe de erro do Bootstrap, que deixa a borda vermelha e exibe o <code>.invalid-feedback</code> logo abaixo.</li>
+    <li><code>novalidate</code> desliga os balões de validação nativos do navegador, para que só as mensagens do Bootstrap apareçam.</li>
+    <li><code>type="number"</code> faz o Angular entregar <code>idade</code> como número (e não texto). Gravado como texto, o valor seria recusado pela regra <code>is int</code>.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="testar">
+  <h2><span class="step">14</span>Executar e testar</h2>
+
+  <div class="code"><div class="label">Terminal (pasta alunos-fb)</div><button>Copiar</button><pre>ng serve -o</pre></div>
+  <p>O <code>-o</code> abre o navegador em <code>http://localhost:4200</code>, que redireciona para <code>/alunos</code>. Se aparecer um erro em vermelho logo de início, veja o passo 16.</p>
+
+  <h3>14.1 CRUD</h3>
+  <ol class="steps">
+    <li>Clique em <span class="ui">Novo aluno</span>, tente salvar vazio (os campos ficam vermelhos), preencha e salve. A tela volta para a lista com o aluno.</li>
+    <li>Edite um aluno (ícone de lápis), mude a idade e salve.</li>
+    <li>Exclua um aluno (ícone de lixeira). A linha some sem recarregar a página.</li>
+    <li>Confira no console do Firebase (<span class="ui">Firestore Database → Dados</span>) que os documentos acompanham cada operação, inclusive o campo <code>criadoEm</code> preenchido pelo servidor.</li>
+  </ol>
+
+  <h3>14.2 Regras de segurança em ação</h3>
+  <p>Duas formas de ver as regras barrando uma gravação inválida, mesmo quando o formulário é burlado:</p>
+  <ol class="steps">
+    <li><strong>Burlando o formulário:</strong> na tela "Novo aluno", abra o DevTools (<kbd>F12</kbd>) → <span class="ui">Elements</span>, encontre o <code>&lt;input id="idade"&gt;</code> e apague o atributo <code>type="number"</code>. Agora o Angular envia a idade como <strong>texto</strong> (<code>"20"</code>), que passa nas validações do formulário. Preencha e salve: aparece "Erro ao salvar: FirebaseError: Missing or insufficient permissions.", porque a regra exige <code>is int</code>.</li>
+    <li><strong>Pelo Playground de regras</strong> (passo 2.3): simule um <em>create</em> em <code>Alunos/teste</code>, autenticado, com o documento <code>{"nome": "X", "email": "x@x.com", "matricula": "1", "idade": "vinte"}</code>. O resultado é <strong>negado</strong>, e o Playground destaca a linha responsável.</li>
+  </ol>
+
+  <h3>14.3 Filtros</h3>
+  <p>Cadastre estes alunos e teste cada filtro:</p>
+  <table>
+    <tr><th>Nome</th><th>Idade</th></tr>
+    <tr><td>Ana Souza</td><td>19</td></tr>
+    <tr><td>Bruno Lima</td><td>22</td></tr>
+    <tr><td>Maria Silva</td><td>21</td></tr>
+    <tr><td>Mariana Costa</td><td>25</td></tr>
+  </table>
+  <table>
+    <tr><th>Filtro</th><th>Valor</th><th>Resultado esperado</th></tr>
+    <tr><td>Nome começa com</td><td><code>Mar</code></td><td>Maria Silva, Mariana Costa</td></tr>
+    <tr><td>Nome começa com</td><td><code>mar</code></td><td>Nenhum (diferencia maiúsculas)</td></tr>
+    <tr><td>Nome igual a</td><td><code>Maria Silva</code></td><td>Maria Silva</td></tr>
+    <tr><td>Nome diferente de</td><td><code>Maria Silva</code></td><td>Ana, Bruno, Mariana</td></tr>
+    <tr><td>Idade entre</td><td>maior que <code>20</code>, até <code>22</code></td><td>Maria (21), Bruno (22)</td></tr>
+    <tr><td>Idade está na lista</td><td><code>19, 25</code></td><td>Ana, Mariana</td></tr>
+    <tr><td>Idade não está na lista</td><td><code>19, 25</code></td><td>Bruno, Maria</td></tr>
+    <tr><td>Todos (Z → A)</td><td>—</td><td>Mariana, Maria, Bruno, Ana</td></tr>
+    <tr><td>Primeiros N</td><td><code>2</code></td><td>Ana, Bruno</td></tr>
+  </table>
+
+  <h3>14.4 Tempo real</h3>
+  <ol class="steps">
+    <li><strong>Duas abas:</strong> abra <code>http://localhost:4200</code> em duas abas, lado a lado. Cadastre um aluno em uma; ele aparece na outra em cerca de um segundo, sem recarregar a página.</li>
+    <li><strong>Pelo console do Firebase:</strong> altere o campo <code>nome</code> de um documento direto no console. A tabela muda na hora. Isso mostra que o tempo real vem do banco, e não da aplicação.</li>
+    <li><strong>Pela API .NET</strong> (opcional): com a API rodando, cadastre ou exclua um aluno pelo Swagger. A tela do Angular acompanha.</li>
+    <li><strong>Filtro + tempo real:</strong> aplique "Idade entre 20 e 22" e, na outra aba, edite a idade de Maria para 30. Ela <strong>some</strong> da tabela filtrada, embora continue no banco.</li>
+    <li><strong>Offline:</strong> no DevTools (<kbd>F12</kbd> → <span class="ui">Network</span> → <span class="ui">Offline</span>), exclua um aluno: a linha some na hora (compensação de latência) e a exclusão só chega ao servidor quando a conexão voltar. Volte para <span class="ui">No throttling</span>.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ -->
+<section id="build">
+  <h2><span class="step">15</span>Build de produção</h2>
+<div class="code"><div class="label">Terminal</div><button>Copiar</button><pre>ng build</pre></div>
+  <p>O resultado fica em <code>dist/alunos-fb/browser</code>, pronto para qualquer hospedagem de arquivos estáticos (inclusive o Firebase Hosting). Antes de publicar, confira o <code>environment.ts</code> e adicione o domínio da hospedagem em <span class="ui">Authentication → Configurações → Domínios autorizados</span>. Sem isso, o login anônimo é recusado fora do <code>localhost</code>.</p>
+  <p>Resultado obtido com o código deste guia:</p>
+  <div class="code"><div class="label">Saída do ng build</div><pre>Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-....js         | main          | 894.12 kB |               230.43 kB
+styles-....css      | styles        | 315.86 kB |                33.14 kB
+
+                    | Initial total |   1.21 MB |               263.57 kB
+
+Application bundle generation complete.</pre></div>
+  <ul>
+    <li>O <code>main</code> (~900 kB) contém o Angular, as duas telas e o SDK do Firebase. O <code>styles</code> (~316 kB) é quase todo o CSS do Bootstrap e dos ícones.</li>
+    <li>O total passa de 1 MB, o limite padrão do Angular. Por isso o orçamento foi aumentado no <code>angular.json</code> (passo 4.2). Sem esse ajuste, o build <strong>falha</strong> com <code>ERROR bundle initial exceeded maximum budget</code>.</li>
+    <li>O que vai pela rede ("Estimated transfer size", ~264 kB) é bem menor, porque os arquivos são compactados.</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="erros">
+  <h2><span class="step">16</span>Erros comuns</h2>
+  <p>As mensagens de erro são as do próprio Firebase, em inglês. O código entre parênteses (ex.: <code>auth/admin-restricted-operation</code>) é o que mais ajuda a achar a causa.</p>
+  <table>
+    <tr><th>Sintoma</th><th>Causa</th><th>Solução</th></tr>
+    <tr><td>"Missing or insufficient permissions." ao <strong>abrir</strong> a lista</td><td>Regras não publicadas ou sem <code>allow read</code></td><td>Publique as regras do passo 2.3 e aguarde cerca de um minuto</td></tr>
+    <tr><td>"Erro ao salvar: ... Missing or insufficient permissions."</td><td>Os dados não passaram na validação das regras (ex.: idade decimal, campo extra, e-mail sem @)</td><td>Confira os dados; teste o mesmo documento no Playground de regras para ver a linha que negou</td></tr>
+    <tr><td>Alerta "Não foi possível entrar no Firebase" com <code>auth/admin-restricted-operation</code> ou <code>auth/operation-not-allowed</code></td><td>Método Anônimo desligado</td><td><a href="#auth-anonima">Passo 2.2</a></td></tr>
+    <tr><td>Alerta "Não foi possível entrar no Firebase" com <code>auth/configuration-not-found</code></td><td>O Authentication nunca foi aberto no console, então o projeto não tem configuração de login</td><td>Passo 2.2: clique em <span class="ui">Vamos começar</span> e ative o Anônimo</td></tr>
+    <tr><td>Alerta "Não foi possível entrar no Firebase" com <code>auth/api-key-not-valid</code> ou <code>auth/invalid-api-key</code></td><td><code>firebaseConfig</code> copiada errada</td><td>Copie de novo em Configurações do projeto → Seus apps</td></tr>
+    <tr><td>Alerta "Não foi possível entrar no Firebase" com <code>auth/unauthorized-domain</code>, depois de publicar</td><td>Domínio da hospedagem não autorizado</td><td>Authentication → Configurações → Domínios autorizados</td></tr>
+    <tr><td>"Missing or insufficient permissions." em tudo, com o login anônimo funcionando</td><td>Nome da coleção diferente entre o código (<code>'Alunos'</code>) e as regras (ex.: <code>/alunos/</code>)</td><td>Use <code>Alunos</code> nos dois lugares (passo 2.3)</td></tr>
+    <tr><td>"Erro ao salvar: ... No document to update" ao salvar uma edição</td><td>O aluno foi excluído enquanto a tela de edição estava aberta</td><td>Volte para a lista</td></tr>
+    <tr><td>Lista vazia, sem erro</td><td><code>projectId</code> diferente do projeto com os dados, ou nome de campo/coleção digitado errado</td><td>Confira o environment e o nome <code>Alunos</code> (com A maiúsculo)</td></tr>
+    <tr><td>Botão "Salvar" girando sem parar</td><td>Sem conexão: a gravação aguarda o servidor</td><td>Restabeleça a conexão (veja 13.1, "Salvar sem internet")</td></tr>
+    <tr><td>"Filtro inválido: ..."</td><td>Mais de 30 idades no "está na lista", mais de 10 no "não está na lista", ou quantidade 0 no "Primeiros N"</td><td>Corrija os valores do filtro</td></tr>
+    <tr><td>"The query requires an index" ao combinar filtros</td><td>A consulta exige índice composto</td><td>Abra o link que vem na própria mensagem (ou no console do navegador, <kbd>F12</kbd>) e crie o índice</td></tr>
+    <tr><td>Build de produção falha com <code>exceeded maximum budget</code> (ERROR)</td><td>Limite de tamanho padrão do <code>angular.json</code></td><td>Passo 4.2</td></tr>
+    <tr><td>Estilos do Bootstrap não aparecem</td><td><code>angular.json</code> alterado com o <code>ng serve</code> rodando</td><td>Reinicie o <code>ng serve</code></td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ -->
+<section id="referencia">
+  <h2><span class="step">17</span>Referência: cada comando do projeto, explicado</h2>
+  <p class="lead">Consulta de tudo o que o código usa, agrupado por origem: Firebase, Angular, template, TypeScript, Angular CLI e Bootstrap. Cada item mostra o pacote de onde vem, o arquivo onde aparece e o que faz.</p>
+
+  <div class="ref-idx">
+    <span class="grp">Firebase</span>
+    <a href="#ref-initializeApp">initializeApp</a><a href="#ref-getAuth">getAuth</a><a href="#ref-authStateReady">authStateReady / currentUser</a><a href="#ref-signInAnonymously">signInAnonymously</a><a href="#ref-getFirestore">getFirestore</a>
+    <a href="#ref-collection-doc">collection / doc</a><a href="#ref-getDoc">getDoc</a><a href="#ref-addDoc">addDoc</a><a href="#ref-updateDoc">updateDoc</a><a href="#ref-deleteDoc">deleteDoc</a><a href="#ref-serverTimestamp">serverTimestamp</a><a href="#ref-DocumentSnapshot">DocumentSnapshot</a>
+    <a href="#ref-query">query</a><a href="#ref-where">where</a><a href="#ref-orderBy">orderBy</a><a href="#ref-limit">limit</a>
+    <a href="#ref-onSnapshot">onSnapshot</a><a href="#ref-QuerySnapshot">QuerySnapshot</a><a href="#ref-unsubscribe">pararDeOuvir</a><a href="#ref-FirebaseError">FirebaseError</a>
+    <span class="grp">Angular</span>
+    <a href="#ref-signal">signal</a><a href="#ref-input">input</a>
+    <a href="#ref-Component">@Component</a><a href="#ref-Service">@Service</a><a href="#ref-inject">inject</a><a href="#ref-ngOnInit">ngOnInit / ngOnDestroy</a><a href="#ref-bootstrap-app">bootstrapApplication</a><a href="#ref-provideAppInitializer">provideAppInitializer</a><a href="#ref-provideBrowserGlobalErrorListeners">provideBrowserGlobalErrorListeners</a>
+    <a href="#ref-Routes">Routes</a><a href="#ref-provideRouter">provideRouter</a><a href="#ref-withComponentInputBinding">withComponentInputBinding</a><a href="#ref-RouterOutlet">RouterOutlet</a><a href="#ref-RouterLink">RouterLink</a><a href="#ref-RouterLinkActive">RouterLinkActive</a><a href="#ref-navigate">Router.navigate</a>
+    <a href="#ref-ReactiveFormsModule">ReactiveFormsModule</a><a href="#ref-NonNullableFormBuilder">NonNullableFormBuilder</a><a href="#ref-Validators">Validators</a><a href="#ref-form-api">getRawValue / patchValue / reset...</a>
+    <a href="#ref-template">@if / @for / @let / bindings</a>
+    <span class="grp">Outros</span>
+    <a href="#ref-ts">TypeScript / JavaScript</a><a href="#ref-cli">Angular CLI e npm</a><a href="#ref-bootstrap">Classes do Bootstrap</a>
+  </div>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-fb-app">17.1 Firebase: inicialização e login</h3>
+
+  <h4 id="ref-initializeApp"><code>initializeApp(config)</code></h4>
+  <p class="ref-meta">Pacote <code>firebase/app</code> · usado em <code>firebase.ts</code></p>
+  <p>Cria o objeto <code>FirebaseApp</code>, que guarda <em>qual projeto</em> usar (<code>apiKey</code>, <code>projectId</code>, <code>appId</code>...). Ele não abre conexão nenhuma: só registra a configuração, que os outros serviços (<code>getAuth</code>, <code>getFirestore</code>) leem depois. Chamar duas vezes gera o erro <code>app/duplicate-app</code>. No projeto isso não acontece, porque a chamada está solta no arquivo <code>firebase.ts</code>, e o código solto de um arquivo roda uma vez só, na primeira importação.</p>
+
+  <h4 id="ref-getAuth"><code>getAuth(app)</code></h4>
+  <p class="ref-meta">Pacote <code>firebase/auth</code> · usado em <code>firebase.ts</code></p>
+  <p>Devolve a instância do <strong>Firebase Authentication</strong> ligada ao app. É ela que sabe quem está logado e guarda a sessão no navegador (IndexedDB). Sem essa sessão, as regras do Firestore veem <code>request.auth == null</code> e negam o acesso.</p>
+
+  <h4 id="ref-authStateReady"><code>auth.authStateReady()</code> e <code>auth.currentUser</code></h4>
+  <p class="ref-meta">Usados em <code>entrarAnonimo()</code></p>
+  <p>Quando a página abre, o SDK ainda está lendo do navegador a sessão da visita anterior. Nesse meio-tempo, <code>auth.currentUser</code> vale <code>null</code>, mesmo que exista um login salvo. <code>authStateReady()</code> devolve uma promise que termina quando essa leitura acaba. Depois dela, <code>currentUser</code> é confiável: o usuário logado, ou <code>null</code> se não houver ninguém.</p>
+
+  <h4 id="ref-signInAnonymously"><code>signInAnonymously(auth)</code></h4>
+  <p class="ref-meta">Pacote <code>firebase/auth</code> · usado em <code>entrarAnonimo()</code></p>
+  <p>Faz login <strong>sem pedir nada ao usuário</strong>: o Firebase cria um usuário com um <code>uid</code> aleatório e marca <code>isAnonymous = true</code>. A sessão fica guardada no navegador, e por isso, ao recarregar a página, o <code>if (!auth.currentUser)</code> pula o login e o mesmo usuário é reaproveitado.</p>
+  <p>Erros típicos: <code>auth/operation-not-allowed</code> / <code>auth/admin-restricted-operation</code> (provedor Anônimo desligado) e <code>auth/configuration-not-found</code> (Authentication nunca foi ativado no projeto). Ambos se resolvem no passo 2.2.</p>
+
+  <h4 id="ref-getFirestore"><code>getFirestore(app)</code></h4>
+  <p class="ref-meta">Pacote <code>firebase/firestore</code> · usado em <code>firebase.ts</code> (constante <code>db</code>)</p>
+  <p>Devolve a instância do <strong>Cloud Firestore</strong>. Ela é o primeiro argumento de <code>collection()</code>, por isso <code>firebase.ts</code> a exporta como <code>db</code>. Ela também mantém um cache local dos documentos já lidos, o que permite a compensação de latência (passo 9.1).</p>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-crud">17.2 Firestore: referências, leitura e gravação</h3>
+
+  <h4 id="ref-collection-doc"><code>collection(db, caminho)</code> e <code>doc(colecao, id)</code></h4>
+  <p class="ref-meta">Pacote <code>firebase/firestore</code> · usados em <code>aluno-service.ts</code></p>
+  <p>Criam <strong>referências</strong>, ou seja, endereços. <code>collection(db, 'Alunos')</code> devolve uma referência à coleção, que também serve como consulta ("todos os documentos da coleção"). <code>doc(alunosRef, id)</code> devolve uma referência a um documento específico. Montar a referência não lê nem grava nada, e não dá erro se o documento não existir. O acesso ao banco só acontece em <code>getDoc</code>, <code>addDoc</code>, <code>updateDoc</code>, <code>deleteDoc</code> e <code>onSnapshot</code>.</p>
+
+  <h4 id="ref-getDoc"><code>getDoc(ref)</code></h4>
+  <p class="ref-meta">Usado em <code>AlunoService.buscar()</code></p>
+  <p>Lê <strong>uma vez</strong> o documento e devolve uma <code>Promise&lt;DocumentSnapshot&gt;</code>. Se o documento não existir, a promise <strong>não</strong> falha: <code>data()</code> devolve <code>undefined</code>. Diferente do <code>onSnapshot</code>, ela não acompanha mudanças posteriores.</p>
+
+  <h4 id="ref-addDoc"><code>addDoc(colecao, dados)</code></h4>
+  <p class="ref-meta">Usado em <code>AlunoService.adicionar()</code></p>
+  <p>Cria um documento novo com <strong>ID gerado automaticamente</strong> (20 caracteres aleatórios). A promise só termina quando o <strong>servidor confirma</strong> a gravação, mas o ouvinte desta aba recebe o documento antes disso (compensação de latência, passo 9.1).</p>
+
+  <h4 id="ref-updateDoc"><code>updateDoc(ref, dados)</code></h4>
+  <p class="ref-meta">Usado em <code>AlunoService.atualizar()</code></p>
+  <p>Altera <strong>apenas os campos enviados</strong>; os demais (como <code>criadoEm</code>) ficam como estão. Se o documento não existir, falha com <code>not-found</code> ("No document to update"). Isso é diferente do <code>setDoc</code>, que não é usado no projeto: ele substitui o documento inteiro e cria um novo se não existir.</p>
+
+  <h4 id="ref-deleteDoc"><code>deleteDoc(ref)</code></h4>
+  <p class="ref-meta">Usado em <code>AlunoService.excluir()</code></p>
+  <p>Apaga o documento. Não dá erro se ele já não existir, então excluir duas vezes é seguro. A tela não recarrega a lista depois da exclusão: o <code>onSnapshot</code> recebe a remoção e a linha some sozinha.</p>
+
+  <h4 id="ref-serverTimestamp"><code>serverTimestamp()</code></h4>
+  <p class="ref-meta">Usado em <code>AlunoService.adicionar()</code> (campo <code>criadoEm</code>)</p>
+  <p>Não é uma data: é um <strong>marcador</strong> que o servidor do Firestore troca pela hora dele no momento da gravação. Assim a data não depende do relógio do computador do usuário, que pode estar errado ou ser falsificado. A regra <code>criadoEm == request.time</code> (passo 2.3) só aceita a gravação se esse marcador for usado.</p>
+
+  <h4 id="ref-DocumentSnapshot"><code>DocumentSnapshot</code>: <code>id</code> e <code>data()</code></h4>
+  <p class="ref-meta">Tipo de <code>firebase/firestore</code> · usado em <code>buscar()</code> e em <code>ouvir()</code></p>
+  <p>Uma "foto" de um documento num instante. Os membros usados no projeto:</p>
+  <table>
+    <tr><th>Membro</th><th>O que devolve</th></tr>
+    <tr><td><code>documento.id</code></td><td>O ID do documento (o nome dele na coleção). Vira o <code>id</code> de cada aluno da lista, usado nos botões de editar e excluir.</td></tr>
+    <tr><td><code>documento.data()</code></td><td>Todos os campos como objeto (<code>{ nome, email, matricula, idade, criadoEm }</code>), ou <code>undefined</code> se o documento não existe. Em <code>ouvir()</code>, cada campo é lido com <code>documento.data()['nome']</code>.</td></tr>
+  </table>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-consultas">17.3 Firestore: consultas</h3>
+
+  <h4 id="ref-query"><code>query(colecao, ...restricoes)</code></h4>
+  <p class="ref-meta">Usado em <code>AlunoService.montarConsulta()</code></p>
+  <p>Monta uma consulta a partir de uma coleção e de uma lista de <strong>restrições</strong> (<code>where</code>, <code>orderBy</code>, <code>limit</code>). Montar a consulta não acessa o banco; ela só é executada quando passada para o <code>onSnapshot</code>. As restrições se somam como <strong>E</strong> (AND).</p>
+
+  <h4 id="ref-where"><code>where(campo, operador, valor)</code></h4>
+  <p>Filtra documentos pelo valor de um campo.</p>
+  <table>
+    <tr><th>Operador</th><th>Significado</th><th>Usado no filtro</th></tr>
+    <tr><td><code>==</code></td><td>igual</td><td>Nome igual a</td></tr>
+    <tr><td><code>!=</code></td><td>diferente (exclui documentos sem o campo)</td><td>Nome diferente de</td></tr>
+    <tr><td><code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code></td><td>comparação (texto em ordem alfabética, diferenciando maiúsculas)</td><td>Idade entre, Nome começa com</td></tr>
+    <tr><td><code>in</code></td><td>o valor está na lista (até 30 itens)</td><td>Idade está na lista</td></tr>
+    <tr><td><code>not-in</code></td><td>o valor não está na lista (até 10 itens)</td><td>Idade não está na lista</td></tr>
+  </table>
+  <p><strong>Truque do "começa com"</strong>: o Firestore não tem <code>LIKE</code>. Para achar nomes que começam com <code>Mar</code>, a consulta pede <code>nome &gt;= 'Mar'</code> e <code>nome &lt;= 'Mar' + ''</code>. O <code>''</code> é um caractere que fica entre os últimos do Unicode, então qualquer texto que comece com "Mar" fica entre os dois limites.</p>
+
+  <h4 id="ref-orderBy"><code>orderBy(campo, direcao?)</code></h4>
+  <p>Ordena o resultado. A direção padrão é <code>'asc'</code> (A → Z); <code>'desc'</code> inverte. Documentos <strong>sem</strong> o campo ficam de fora do resultado. Combinar <code>where</code> num campo com <code>orderBy</code> em outro exige um índice composto ("The query requires an index", com link para criar).</p>
+
+  <h4 id="ref-limit"><code>limit(n)</code></h4>
+  <p>Devolve no máximo <code>n</code> documentos. Junto com <code>orderBy('nome')</code>, dá "os N primeiros em ordem alfabética". Em tempo real, quando um aluno novo entra entre os N primeiros, o último é empurrado para fora da tabela. <code>limit(0)</code> é recusado ("Filtro inválido").</p>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-tempo-real">17.4 Firestore: tempo real</h3>
+
+  <h4 id="ref-onSnapshot"><code>onSnapshot(consulta, aoReceber, aoFalhar)</code></h4>
+  <p class="ref-meta">Pacote <code>firebase/firestore</code> · usado em <code>AlunoService.ouvir()</code></p>
+  <p>É <strong>o comando que faz a lista se atualizar sozinha</strong>. Em vez de ler uma vez (como <code>getDoc</code>), ele abre um <em>ouvinte</em>: uma conexão que fica aberta com o Firestore. O SDK chama a função <code>aoReceber</code>:</p>
+  <ol class="steps">
+    <li><strong>logo no início</strong>, com o resultado atual da consulta;</li>
+    <li><strong>de novo a cada mudança</strong> que afete o resultado: um documento criado, alterado ou removido, por esta aba, outra aba, o console do Firebase ou a API .NET. O servidor é quem avisa; o navegador não precisa ficar perguntando.</li>
+  </ol>
+  <table>
+    <tr><th>Argumento</th><th>No projeto</th><th>Papel</th></tr>
+    <tr><td>1. consulta</td><td><code>consulta</code> (de <code>montarConsulta(filtro)</code>)</td><td>O que ouvir: uma coleção ou uma <code>query</code>.</td></tr>
+    <tr><td>2. aoReceber</td><td><code>(resultado) =&gt; { ... }</code></td><td>Recebe um <code>QuerySnapshot</code> a cada entrega.</td></tr>
+    <tr><td>3. aoFalhar</td><td><code>aoFalhar</code>, a função que veio da tela</td><td>Chamada uma única vez se o ouvinte falhar (ex.: regras negando a leitura). Depois do erro, o ouvinte é encerrado e não entrega mais nada.</td></tr>
+  </table>
+  <p><strong>Retorno</strong>: uma função que fecha o ouvinte (veja <a href="#ref-unsubscribe">pararDeOuvir</a>).</p>
+
+  <h4 id="ref-QuerySnapshot"><code>QuerySnapshot</code>: <code>resultado.docs</code></h4>
+  <p>O objeto recebido em cada entrega. <code>resultado.docs</code> é a lista <strong>completa e atual</strong> de documentos do resultado (cada um é um <code>DocumentSnapshot</code>), já na ordem da consulta. O código transforma cada um num objeto simples com <code>resultado.docs.map(...)</code>. A lista inteira é enviada a cada entrega, então a tela sempre mostra o estado completo, não só o que mudou.</p>
+
+  <h4 id="ref-unsubscribe"><code>pararDeOuvir</code></h4>
+  <p class="ref-meta">Propriedade de <code>AlunoLista</code> · guarda a função devolvida pelo <code>onSnapshot</code></p>
+  <p>Enquanto essa função não for chamada, a conexão fica aberta, consumindo rede e leituras cobradas pelo Firestore. A tela a chama em dois momentos: em <code>aplicarFiltro()</code>, antes de abrir o ouvinte do filtro novo, e em <code>ngOnDestroy()</code>, ao sair da tela. Assim nenhum ouvinte fica "esquecido". O tipo dela, <code>() =&gt; void</code>, quer dizer "uma função sem parâmetros que não devolve nada".</p>
+
+  <h4 id="ref-FirebaseError"><code>FirebaseError</code>: <code>message</code> e <code>code</code></h4>
+  <p>Todo erro do Firebase tem um <code>message</code> (texto em inglês, ex.: "Missing or insufficient permissions.") e um <code>code</code> estável (ex.: <code>permission-denied</code>, <code>not-found</code>, <code>auth/operation-not-allowed</code>). As telas mostram o erro como texto: <code>'Erro ao salvar: ' + erro</code> vira "Erro ao salvar: FirebaseError: Missing or insufficient permissions.". O passo 16 lista as mensagens mais comuns e o que fazer.</p>
+
+  <h4>Nomes criados pelo projeto (não são do Firebase)</h4>
+  <table>
+    <tr><th>Nome</th><th>Onde</th><th>O que é</th></tr>
+    <tr><td><code>db</code></td><td><code>firebase.ts</code></td><td>O banco Firestore, exportado para o serviço.</td></tr>
+    <tr><td><code>entrarAnonimo()</code></td><td><code>firebase.ts</code></td><td>Faz o login anônimo, se ainda não houver login. Roda uma vez, na abertura da aplicação.</td></tr>
+    <tr><td><code>alunosRef</code></td><td><code>aluno-service.ts</code></td><td>A referência à coleção <code>Alunos</code>, usada por todos os métodos.</td></tr>
+    <tr><td><code>ouvir(filtro, aoReceber, aoFalhar)</code></td><td><code>aluno-service.ts</code></td><td>Abre o <code>onSnapshot</code> com o filtro e devolve a função que o fecha.</td></tr>
+    <tr><td><code>montarConsulta(filtro)</code></td><td><code>aluno-service.ts</code></td><td>Converte os valores do formulário de filtro numa consulta do Firestore.</td></tr>
+    <tr><td><code>aoReceber</code> / <code>aoFalhar</code></td><td><code>ouvir()</code></td><td>Funções que a tela passa para o serviço: uma recebe a lista, a outra recebe o erro.</td></tr>
+  </table>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-pipeline">17.5 O caminho de um dado: do Firestore à tabela</h3>
+  <div class="flow">
+    <div class="box">usuário clica <span class="ui">Aplicar</span><small>aplicarFiltro()</small></div><span class="arrow">→</span>
+    <div class="box"><code>pararDeOuvir?.()</code><small>fecha o ouvinte antigo</small></div><span class="arrow">→</span>
+    <div class="box"><code>ouvir(filtro, ...)</code><small>aluno-service.ts</small></div><span class="arrow">→</span>
+    <div class="box fb"><code>onSnapshot</code><small>a cada mudança no banco</small></div><span class="arrow">→</span>
+    <div class="box"><code>map</code><small>documentos → objetos simples</small></div><span class="arrow">→</span>
+    <div class="box"><code>aoReceber(alunos)</code><small>função da tela</small></div><span class="arrow">→</span>
+    <div class="box"><code>this.alunos.set(alunos)</code><small>signal</small></div><span class="arrow">→</span>
+    <div class="box">template<small>@for redesenha a tabela</small></div>
+  </div>
+  <p>Quando <strong>outra pessoa</strong> altera o banco, o fluxo começa no meio: o <code>onSnapshot</code> recebe a mudança e o resto da cadeia (<code>map</code> → <code>aoReceber</code> → signal → template) acontece sozinho.</p>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-signals">17.6 Angular: signals</h3>
+  <p>Um <strong>signal</strong> é uma caixa com um valor que <strong>avisa quem o lê</strong> quando muda. Como a aplicação é <em>zoneless</em>, é a mudança de um signal lido no template que faz o Angular redesenhar a tela. Por isso tudo o que muda na tela (<code>alunos</code>, <code>carregando</code>, <code>erro</code>, <code>salvando</code>) é um signal.</p>
+
+  <h4 id="ref-signal"><code>signal(valorInicial)</code> e <code>.set()</code></h4>
+  <p class="ref-meta">Pacote <code>@angular/core</code> · <code>alunos</code>, <code>carregando</code>, <code>erro</code>, <code>salvando</code></p>
+  <table>
+    <tr><th>Operação</th><th>Exemplo do projeto</th><th>Efeito</th></tr>
+    <tr><td>Criar</td><td><code>signal(true)</code>, <code>signal('')</code></td><td>O tipo é deduzido do valor inicial (<code>boolean</code>, <code>string</code>).</td></tr>
+    <tr><td>Criar com tipo</td><td><code>signal&lt;{ id: string; nome: string; ... }[]&gt;([])</code></td><td>O tipo vai entre <code>&lt; &gt;</code> quando o valor inicial não basta (uma lista vazia não diz o formato dos itens).</td></tr>
+    <tr><td>Ler</td><td><code>this.erro()</code> ou <code>erro()</code> no template</td><td>Devolve o valor. No template, a tela passa a depender dele.</td></tr>
+    <tr><td><code>set(v)</code></td><td><code>this.alunos.set(alunos)</code></td><td>Troca o valor e avisa a tela.</td></tr>
+  </table>
+
+  <h4 id="ref-input"><code>input&lt;T&gt;()</code></h4>
+  <p class="ref-meta"><code>readonly id = input&lt;string&gt;()</code> em <code>aluno-form.ts</code></p>
+  <p>Declara uma <strong>entrada</strong> do componente como signal (lida com <code>this.id()</code>). Normalmente quem preenche é o componente pai (<code>&lt;app-x [id]="..."&gt;</code>). Aqui, quem preenche é o <strong>roteador</strong>, graças ao <code>withComponentInputBinding()</code>. Sem valor (rota <code>/alunos/novo</code>), o signal vale <code>undefined</code>.</p>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-componentes">17.7 Angular: componentes, serviços e inicialização</h3>
+
+  <h4 id="ref-Component"><code>@Component({ ... })</code></h4>
+  <table>
+    <tr><th>Propriedade</th><th>Exemplo</th><th>Significado</th></tr>
+    <tr><td><code>selector</code></td><td><code>'app-aluno-lista'</code></td><td>Nome da tag HTML do componente.</td></tr>
+    <tr><td><code>templateUrl</code></td><td><code>'./aluno-lista.html'</code></td><td>Arquivo do HTML.</td></tr>
+    <tr><td><code>styleUrl</code></td><td><code>'./aluno-lista.scss'</code></td><td>Estilos que valem só para este componente.</td></tr>
+    <tr><td><code>imports</code></td><td><code>[ReactiveFormsModule, RouterLink]</code></td><td>O que o template usa. Componente <em>standalone</em>: sem isso, <code>formControlName</code> ou <code>routerLink</code> dariam erro de compilação.</td></tr>
+  </table>
+  <p>Membros <code>protected</code> podem ser usados no template, mas não por outras classes. <code>private</code> não é visível nem no template. Por isso os signals da tela são <code>protected</code> e os serviços injetados são <code>private</code>.</p>
+
+  <h4 id="ref-Service"><code>@Service()</code></h4>
+  <p>Marca a classe como <strong>serviço</strong> com uma única instância para a aplicação inteira, criada na primeira vez em que alguém a pede. Equivale ao antigo <code>@Injectable({ providedIn: 'root' })</code>. Usado em <code>AlunoService</code>.</p>
+
+  <h4 id="ref-inject"><code>inject(Classe)</code></h4>
+  <p>Pede ao Angular a instância de um serviço (<em>injeção de dependência</em>): <code>private readonly alunoService = inject(AlunoService)</code>. Substitui os parâmetros do construtor. Só funciona na inicialização de campos ou no construtor.</p>
+
+  <h4 id="ref-ngOnInit"><code>OnInit</code> / <code>ngOnInit()</code> e <code>OnDestroy</code> / <code>ngOnDestroy()</code></h4>
+  <p>Métodos que o Angular chama sozinho em momentos da "vida" do componente (<em>ciclo de vida</em>):</p>
+  <table>
+    <tr><th>Método</th><th>Quando roda</th><th>No projeto</th></tr>
+    <tr><td><code>ngOnInit()</code></td><td>Uma vez, quando a tela abre, depois que os <code>input()</code> já receberam valor</td><td>Lista: abre o ouvinte. Formulário: carrega o aluno (no construtor, <code>this.id()</code> ainda não teria o valor da rota).</td></tr>
+    <tr><td><code>ngOnDestroy()</code></td><td>Uma vez, quando a tela é fechada (o usuário navega para outra)</td><td>Lista: fecha o ouvinte do Firestore com <code>pararDeOuvir</code>.</td></tr>
+  </table>
+  <p><code>implements OnInit, OnDestroy</code> só faz o TypeScript conferir se os nomes dos métodos estão certos.</p>
+
+  <h4 id="ref-bootstrap-app"><code>bootstrapApplication(App, appConfig)</code></h4>
+  <p class="ref-meta"><code>main.ts</code> · pacote <code>@angular/platform-browser</code></p>
+  <p>Ponto de partida da aplicação: cria o componente raiz <code>App</code> dentro da tag <code>&lt;app-root&gt;</code> do <code>index.html</code>, usando os providers de <code>appConfig</code> (tipo <code>ApplicationConfig</code>).</p>
+
+  <h4 id="ref-provideAppInitializer"><code>provideAppInitializer(() =&gt; ...)</code></h4>
+  <p class="ref-meta"><code>app.config.ts</code> · pacote <code>@angular/core</code></p>
+  <p>Registra uma função que roda <strong>antes da primeira tela aparecer</strong>. Se a função devolve uma promise, o Angular espera ela terminar. No projeto, é o que faz o login anônimo acontecer antes de qualquer consulta ao Firestore.</p>
+
+  <h4 id="ref-provideBrowserGlobalErrorListeners"><code>provideBrowserGlobalErrorListeners()</code></h4>
+  <p>Faz o Angular escutar os erros globais do navegador (inclusive promises rejeitadas sem <code>catch</code>) e mostrá-los no console. Vem no projeto gerado pelo <code>ng new</code>.</p>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-rotas">17.8 Angular Router</h3>
+
+  <h4 id="ref-Routes"><code>Routes</code></h4>
+  <table>
+    <tr><th>Propriedade</th><th>Exemplo</th><th>Significado</th></tr>
+    <tr><td><code>path</code></td><td><code>'alunos/:id/editar'</code></td><td>Endereço. <code>:id</code> é um parâmetro; <code>'**'</code> pega qualquer endereço não listado.</td></tr>
+    <tr><td><code>component</code></td><td><code>AlunoLista</code></td><td>A tela exibida nesse endereço.</td></tr>
+    <tr><td><code>redirectTo</code></td><td><code>'alunos'</code></td><td>Manda para outra rota.</td></tr>
+    <tr><td><code>pathMatch: 'full'</code></td><td>na rota <code>''</code></td><td>Só redireciona se o endereço inteiro for vazio. Sem isso, <code>''</code> casaria com o início de qualquer endereço.</td></tr>
+    <tr><td><code>title</code></td><td><code>'Novo aluno'</code></td><td>Título da aba do navegador.</td></tr>
+  </table>
+
+  <h4 id="ref-provideRouter"><code>provideRouter(routes, ...recursos)</code></h4>
+  <p>Registra o roteador com a lista de rotas. Recursos opcionais entram como funções <code>with...()</code>.</p>
+
+  <h4 id="ref-withComponentInputBinding"><code>withComponentInputBinding()</code></h4>
+  <p>Faz o roteador preencher os <code>input()</code> do componente com <strong>parâmetros de rota</strong> (<code>:id</code>), casando pelo nome. É o que liga <code>alunos/:id/editar</code> ao <code>id = input&lt;string&gt;()</code>, sem <code>ActivatedRoute</code>.</p>
+
+  <h4 id="ref-RouterOutlet"><code>RouterOutlet</code> (<code>&lt;router-outlet /&gt;</code>)</h4>
+  <p>O "buraco" no layout onde o componente da rota atual é exibido. Ao navegar, o componente anterior é destruído (o que chama o <code>ngOnDestroy</code> dele) e o novo é criado ali.</p>
+
+  <h4 id="ref-RouterLink"><code>RouterLink</code> (<code>routerLink</code>)</h4>
+  <p>Transforma um <code>&lt;a&gt;</code> em link interno: troca de tela <strong>sem recarregar a página</strong>, mantendo o Firebase e o login. Aceita texto (<code>routerLink="/alunos/novo"</code>) ou array de partes (<code>[routerLink]="['/alunos', aluno.id, 'editar']"</code>), que monta o endereço com segurança.</p>
+
+  <h4 id="ref-RouterLinkActive"><code>RouterLinkActive</code> e <code>[routerLinkActiveOptions]</code></h4>
+  <p><code>routerLinkActive="active"</code> põe a classe <code>active</code> no link da página atual (destaque do Bootstrap na navbar). Por padrão, o link <code>/alunos</code> também ficaria ativo em <code>/alunos/novo</code>, porque é um prefixo. <code>{ exact: true }</code> exige o endereço exato.</p>
+
+  <h4 id="ref-navigate"><code>Router.navigate(['/alunos'])</code></h4>
+  <p>Navega por código (depois de salvar). Devolve uma promise, e o <code>await</code> garante que o <code>finally</code> só rode depois da troca de tela.</p>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-forms">17.9 Formulários reativos</h3>
+
+  <h4 id="ref-ReactiveFormsModule"><code>ReactiveFormsModule</code></h4>
+  <p>Habilita no template as diretivas dos formulários reativos: <code>[formGroup]</code> (liga o <code>&lt;form&gt;</code> ao grupo), <code>formControlName</code> (liga cada campo a um controle) e o evento <code>(ngSubmit)</code>. No modelo reativo, o formulário é definido no TypeScript, e o HTML só se conecta a ele.</p>
+
+  <h4 id="ref-NonNullableFormBuilder"><code>NonNullableFormBuilder</code>: <code>group()</code></h4>
+  <p>Fábrica de formulários em que nenhum campo aceita <code>null</code>: no <code>reset()</code>, cada campo volta ao valor inicial em vez de virar <code>null</code>. Os tipos ficam exatos (<code>nome: string</code>, <code>idade: number</code>).</p>
+  <ul>
+    <li><code>fb.group({ tipo: 'todos', limite: 5 })</code>: cria um campo por chave, com o valor inicial informado.</li>
+    <li><code>nome: ['', [validadores]]</code>: o formato com array define o valor inicial e a lista de validações.</li>
+  </ul>
+
+  <h4 id="ref-Validators"><code>Validators</code></h4>
+  <table>
+    <tr><th>Validador</th><th>Falha quando</th></tr>
+    <tr><td><code>Validators.required</code></td><td>o campo está vazio</td></tr>
+    <tr><td><code>Validators.maxLength(n)</code></td><td>o texto passa de <code>n</code> caracteres</td></tr>
+    <tr><td><code>Validators.email</code></td><td>o texto não tem formato de e-mail</td></tr>
+    <tr><td><code>Validators.min(n)</code> / <code>max(n)</code></td><td>o número é menor / maior que <code>n</code></td></tr>
+    <tr><td><code>Validators.pattern(/^\d+$/)</code></td><td>o valor (convertido em texto) não é só dígitos. Recusa <code>20.5</code> e <code>-1</code>, garantindo o <code>is int</code> das regras.</td></tr>
+  </table>
+
+  <h4 id="ref-form-api">Propriedades e métodos do formulário</h4>
+  <table>
+    <tr><th>Membro</th><th>Onde</th><th>O que faz</th></tr>
+    <tr><td><code>form.get('nome')</code></td><td><code>invalido()</code></td><td>Acessa um campo pelo nome (ou <code>null</code>, se o nome não existir).</td></tr>
+    <tr><td><code>touched</code></td><td><code>invalido()</code></td><td><code>true</code> depois que o usuário entrou e saiu do campo. Evita mostrar erro antes de o usuário mexer.</td></tr>
+    <tr><td><code>invalid</code></td><td><code>salvar()</code>, <code>invalido()</code></td><td><code>true</code> se algum validador falhou.</td></tr>
+    <tr><td><code>markAllAsTouched()</code></td><td><code>salvar()</code></td><td>Marca tudo como tocado, para exibir todos os erros de uma vez ao clicar em Salvar.</td></tr>
+    <tr><td><code>getRawValue()</code></td><td><code>salvar()</code>, <code>aplicarFiltro()</code></td><td>Devolve todos os valores num objeto, com tipo completo.</td></tr>
+    <tr><td><code>value</code></td><td><code>formFiltro.value.tipo</code> no template</td><td>Valor atual do formulário. Usado para saber qual filtro está escolhido no <code>&lt;select&gt;</code>.</td></tr>
+    <tr><td><code>patchValue(obj)</code></td><td><code>ngOnInit()</code></td><td>Preenche os campos que existirem no objeto e ignora o resto, como o <code>criadoEm</code>. O <code>setValue</code> daria erro com a chave extra.</td></tr>
+    <tr><td><code>reset()</code></td><td><code>limparFiltro()</code></td><td>Volta aos valores iniciais e limpa o estado tocado.</td></tr>
+  </table>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-template">17.10 Sintaxe dos templates</h3>
+  <table>
+    <tr><th>Sintaxe</th><th>Exemplo do projeto</th><th>Significado</th></tr>
+    <tr><td><code>{{ expr }}</code></td><td><code>{{ aluno.nome }}</code></td><td>Interpolação: escreve o valor como texto (com escape de HTML).</td></tr>
+    <tr><td><code>sinal()</code></td><td><code>alunos()</code>, <code>erro()</code></td><td>Lê um signal. A tela passa a depender dele e é atualizada quando ele muda.</td></tr>
+    <tr><td><code>@if (cond) { } @else { }</code></td><td><code>@if (carregando())</code></td><td>Mostra um bloco ou outro.</td></tr>
+    <tr><td><code>@let nome = expr;</code></td><td><code>@let tipo = formFiltro.value.tipo;</code></td><td>Cria uma variável no template, para não repetir a expressão em cada <code>@if</code>.</td></tr>
+    <tr><td><code>@for (x of lista; track chave)</code></td><td><code>@for (aluno of alunos(); track aluno.id)</code></td><td>Repete o bloco. O <code>track</code> identifica cada item; quando chega uma lista nova, só as linhas que mudaram são recriadas.</td></tr>
+    <tr><td><code>@empty</code></td><td>"Nenhum aluno encontrado."</td><td>Bloco exibido quando a lista do <code>@for</code> está vazia.</td></tr>
+    <tr><td><code>[propriedade]="expr"</code></td><td><code>[disabled]="salvando()"</code>, <code>[value]="opcao.valor"</code></td><td>Liga uma propriedade do elemento a uma expressão.</td></tr>
+    <tr><td><code>[class.nome]="cond"</code></td><td><code>[class.is-invalid]="invalido('nome')"</code></td><td>Põe ou tira uma classe CSS.</td></tr>
+    <tr><td><code>(evento)="acao()"</code></td><td><code>(click)="excluir(aluno)"</code></td><td>Executa código quando o evento acontece.</td></tr>
+    <tr><td><code>(ngSubmit)</code></td><td><code>(ngSubmit)="salvar()"</code></td><td>Submit do formulário reativo; o Angular impede o recarregamento da página.</td></tr>
+    <tr><td><code>novalidate</code></td><td>no <code>&lt;form&gt;</code> do cadastro</td><td>Desliga os balões de validação do navegador.</td></tr>
+  </table>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-ts">17.11 TypeScript e JavaScript usados no projeto</h3>
+  <table>
+    <tr><th>Recurso</th><th>Exemplo</th><th>Significado</th></tr>
+    <tr><td>Tipo anônimo</td><td><code>aluno: { nome: string; idade: number; ... }</code></td><td>Descreve a forma de um objeto na própria linha, sem criar <code>interface</code> (passo 6).</td></tr>
+    <tr><td>Inferência de tipo</td><td><code>opcoesFiltro = [ ... ]</code>, <code>signal(true)</code></td><td>O TypeScript deduz o tipo pelo valor inicial; não é preciso escrevê-lo.</td></tr>
+    <tr><td><code>Tipo[]</code></td><td><code>{ id: string; ... }[]</code></td><td>Uma lista de itens daquele tipo.</td></tr>
+    <tr><td><code>&lt;Tipo&gt;</code></td><td><code>signal&lt;...&gt;([])</code>, <code>input&lt;string&gt;()</code></td><td>Informa o tipo para uma função genérica, quando ele não pode ser deduzido.</td></tr>
+    <tr><td>Arrow function</td><td><code>(alunos) =&gt; { this.alunos.set(alunos); }</code></td><td>Uma função escrita de forma curta. No projeto, várias são passadas como parâmetro (<em>callbacks</em>).</td></tr>
+    <tr><td>Tipo de função</td><td><code>aoFalhar: (erro: Error) =&gt; void</code></td><td>Diz que o parâmetro é uma função que recebe um <code>Error</code> e não devolve nada.</td></tr>
+    <tr><td><code>prop?: Tipo</code></td><td><code>private pararDeOuvir?: () =&gt; void</code></td><td>Propriedade opcional: pode estar vazia (<code>undefined</code>).</td></tr>
+    <tr><td><code>fn?.()</code></td><td><code>this.pararDeOuvir?.()</code></td><td>Chama a função só se ela existir; senão não faz nada.</td></tr>
+    <tr><td><code>async</code> / <code>await</code></td><td><code>await this.alunoService.buscar(id)</code></td><td>Espera uma <code>Promise</code> sem travar a tela.</td></tr>
+    <tr><td><code>try</code> / <code>catch</code> / <code>finally</code></td><td><code>salvar()</code>, <code>excluir()</code>, <code>aplicarFiltro()</code></td><td>Trata o erro; o <code>finally</code> roda nos dois casos (desliga o spinner).</td></tr>
+    <tr><td><code>!!valor</code></td><td><code>!!controle &amp;&amp; ...</code></td><td>Converte em <code>true</code>/<code>false</code>: <code>false</code> se o valor for <code>null</code> ou <code>undefined</code>.</td></tr>
+    <tr><td><code>{ ...obj }</code></td><td><code>{ ...aluno, criadoEm: ... }</code></td><td>Copia as propriedades para um objeto novo, acrescentando outras.</td></tr>
+    <tr><td><code>switch</code> / <code>case</code></td><td><code>montarConsulta()</code></td><td>Escolhe um caminho conforme o valor (o tipo de filtro).</td></tr>
+    <tr><td>Template string</td><td><code>`Excluir o aluno "${aluno.nome}"?`</code></td><td>Texto com valores embutidos.</td></tr>
+    <tr><td><code>split</code>, <code>map</code>, <code>Number</code></td><td><code>filtro.idades.split(',').map((idade) =&gt; Number(idade))</code></td><td><code>"19, 21"</code> → <code>["19", " 21"]</code> → <code>[19, 21]</code>.</td></tr>
+    <tr><td><code>confirm()</code> / <code>alert()</code></td><td><code>excluir()</code> / <code>entrarAnonimo()</code></td><td>Caixas nativas do navegador: com OK/Cancelar e só com OK.</td></tr>
+  </table>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-cli">17.12 Angular CLI e npm</h3>
+  <table>
+    <tr><th>Comando</th><th>O que faz</th></tr>
+    <tr><td><code>npm install -g @angular/cli@22</code></td><td>Instala o comando <code>ng</code> globalmente.</td></tr>
+    <tr><td><code>ng version</code></td><td>Mostra as versões do CLI, do Angular e do Node.</td></tr>
+    <tr><td><code>ng new alunos-fb ...</code></td><td>Cria o projeto (opções explicadas no passo 3).</td></tr>
+    <tr><td><code>npm install bootstrap bootstrap-icons firebase</code></td><td>Baixa os pacotes para <code>node_modules</code> e os registra no <code>package.json</code>.</td></tr>
+    <tr><td><code>ng generate environments</code></td><td>Cria os arquivos de environment e a troca automática no <code>angular.json</code>.</td></tr>
+    <tr><td><code>ng generate service services/aluno-service --skip-tests</code></td><td>Cria o serviço sem o arquivo de teste.</td></tr>
+    <tr><td><code>ng generate component pages/... --skip-tests</code></td><td>Cria o componente (<code>.ts</code>, <code>.html</code>, <code>.scss</code>).</td></tr>
+    <tr><td><code>ng serve</code> / <code>ng serve -o</code></td><td>Servidor de desenvolvimento em <code>http://localhost:4200</code>, que recarrega ao salvar arquivos; <code>-o</code> abre o navegador.</td></tr>
+    <tr><td><code>ng build</code></td><td>Gera a versão de produção em <code>dist/</code> (passo 15).</td></tr>
+  </table>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="ref-bootstrap">17.13 Classes do Bootstrap usadas</h3>
+  <table>
+    <tr><th>Grupo</th><th>Classes</th></tr>
+    <tr><td>Layout</td><td><code>container</code>, <code>row</code>, <code>col-*</code>, <code>col-md-*</code>, <code>col-lg-*</code>, <code>g-2</code> (espaço entre colunas), <code>d-flex</code>, <code>gap-2</code>, <code>justify-content-*</code>, <code>align-items-*</code></td></tr>
+    <tr><td>Espaçamento e texto</td><td><code>mb-*</code>, <code>ms-1</code>, <code>py-4</code>, <code>pb-5</code>, <code>h3</code>, <code>small</code>, <code>text-end</code>, <code>text-center</code>, <code>text-nowrap</code>, <code>text-body-secondary</code>, <code>text-warning</code></td></tr>
+    <tr><td>Navegação</td><td><code>navbar</code>, <code>navbar-expand</code>, <code>navbar-brand</code>, <code>navbar-nav</code>, <code>nav-item</code>, <code>nav-link</code>, <code>active</code>, <code>bg-dark</code>, <code>data-bs-theme="dark"</code></td></tr>
+    <tr><td>Cartões</td><td><code>card</code>, <code>card-body</code>, <code>card-footer</code></td></tr>
+    <tr><td>Tabela</td><td><code>table</code>, <code>table-hover</code>, <code>table-light</code>, <code>align-middle</code></td></tr>
+    <tr><td>Formulários</td><td><code>form-label</code>, <code>form-control</code>, <code>form-select</code>, <code>is-invalid</code>, <code>invalid-feedback</code></td></tr>
+    <tr><td>Botões</td><td><code>btn</code>, <code>btn-primary</code>, <code>btn-outline-*</code>, <code>btn-sm</code></td></tr>
+    <tr><td>Avisos e estados</td><td><code>alert</code>, <code>alert-danger</code>, <code>spinner-border</code>, <code>spinner-border-sm</code></td></tr>
+    <tr><td>Ícones (Bootstrap Icons)</td><td><code>bi bi-fire</code>, <code>bi-plus-lg</code>, <code>bi-funnel</code>, <code>bi-pencil</code>, <code>bi-trash</code>, <code>bi-check-lg</code>, <code>bi-exclamation-triangle</code></td></tr>
+  </table>
+</section>
+
+<!-- ============================================================ -->
+<section id="checklist">
+  <h2><span class="step">✓</span>Checklist final</h2>
+  <ul class="checklist">
+    <li>Node 22.22.3+ (ou 24.15+) e Angular CLI 22 instalados</li>
+    <li>App da Web registrado no Firebase e <code>firebaseConfig</code> copiada</li>
+    <li>Authentication iniciado (<span class="ui">Vamos começar</span>) e login anônimo ativado</li>
+    <li>Regras do Firestore publicadas, com leitura e escrita para autenticados e validação dos dados</li>
+    <li>Projeto criado com <code>ng new</code>, e Bootstrap, Bootstrap Icons e Firebase instalados</li>
+    <li>Estilos registrados e limite de tamanho aumentado no <code>angular.json</code></li>
+    <li>Environments com o bloco <code>firebase</code> preenchido</li>
+    <li><code>firebase.ts</code> e o serviço <code>AlunoService</code> criados</li>
+    <li><code>app.config.ts</code> com <code>withComponentInputBinding</code> e <code>provideAppInitializer</code></li>
+    <li>Telas de lista e formulário funcionando: criar, editar, excluir e filtrar</li>
+    <li>Duas abas abertas: cadastro em uma aparece na outra</li>
+    <li><code>ng build</code> concluído sem erro</li>
+  </ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="login">
+  <h2><span class="step">18</span>Capítulo extra: tela de login com Google e e-mail/senha</h2>
+  <p class="lead">Troca o login anônimo por um login de verdade: o usuário entra com a <strong>conta do Google</strong> ou com <strong>e-mail e senha</strong> (provedor nativo do Firebase), e só quem entrou consegue abrir as telas e acessar o Firestore.</p>
+
+  <div class="callout warn">
+    <strong>Capítulo à parte</strong>
+    <p>Os passos 0 a 17 continuam valendo como estão: o projeto de exemplo usa login anônimo. Este capítulo é uma <strong>evolução opcional</strong>, feita em cima do projeto pronto. Faça-o numa cópia do projeto (ou num branch do git) para manter a versão anônima funcionando. O código abaixo foi compilado com <code>ng build</code> nas configurações development e production.</p>
+  </div>
+
+  <h3 id="login-visao">18.1 O que muda</h3>
+  <div class="flow">
+    <div class="box">usuário abre <code>/alunos</code></div><span class="arrow">→</span>
+    <div class="box">guard <code>exigeLogin</code><small>tem alguém logado?</small></div><span class="arrow">→ não →</span>
+    <div class="box"><code>/login</code><small>Google ou e-mail/senha</small></div><span class="arrow">→</span>
+    <div class="box fb">Firebase Authentication<small>cria a sessão</small></div><span class="arrow">→</span>
+    <div class="box">abre <code>/alunos</code><small>o Firestore recebe o token</small></div>
+  </div>
+  <table>
+    <tr><th>Arquivo</th><th>Situação</th><th>Para quê</th></tr>
+    <tr><td><code>firebase.ts</code></td><td><span class="tag info">alterado</span></td><td><code>auth</code> passa a ser exportado; <code>carregarLogin()</code> substitui o <code>entrarAnonimo()</code></td></tr>
+    <tr><td><code>app.config.ts</code></td><td><span class="tag info">alterado</span></td><td>Chama <code>carregarLogin()</code> na abertura</td></tr>
+    <tr><td><code>app.routes.ts</code></td><td><span class="tag info">alterado</span></td><td>Rota <code>/login</code> e o guard <code>exigeLogin</code> nas rotas de alunos</td></tr>
+    <tr><td><code>pages/login/</code></td><td><span class="tag ok">novo</span></td><td>A tela de login</td></tr>
+    <tr><td><code>app.ts</code> · <code>app.html</code></td><td><span class="tag info">alterado</span></td><td>Navbar com o nome do usuário e o botão <span class="ui">Sair</span></td></tr>
+    <tr><td>Regras do Firestore</td><td><span class="tag info">alterado</span></td><td>Recusam sessões anônimas</td></tr>
+    <tr><td><code>aluno-service.ts</code> e telas de aluno</td><td>sem mudança</td><td>O CRUD e o tempo real continuam iguais</td></tr>
+  </table>
+
+  <div class="callout info">
+    <strong>Como o Firestore sabe quem entrou?</strong>
+    <p>Nenhuma linha de código envia o usuário ao Firestore. Quando há sessão no Authentication, o SDK anexa sozinho um <strong>token de identidade</strong> (renovado a cada hora) em cada leitura, gravação e ouvinte. É esse token que aparece nas regras como <code>request.auth</code>. Por isso, basta fazer o login: o serviço de alunos não muda nada.</p>
+  </div>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="login-console">18.2 Ativar os provedores no console</h3>
+  <p>Assim como o anônimo (passo 2.2), cada provedor precisa ser ligado no console. Em <span class="ui">Criação</span> → <span class="ui">Authentication</span> → aba <span class="ui">Método de login</span> (<span class="ui">Sign-in method</span>):</p>
+
+  <h4>E-mail/senha (provedor nativo)</h4>
+  <ol class="steps">
+    <li>Clique em <span class="ui">Adicionar novo provedor</span> → <span class="ui">E-mail/senha</span>.</li>
+    <li>Ative a primeira chave, <strong>E-mail/senha</strong>. Deixe <strong>desligada</strong> a segunda, <em>Link do e-mail (login sem senha)</em>: é outro fluxo, que não é usado aqui.</li>
+    <li>Clique em <span class="ui">Salvar</span>.</li>
+  </ol>
+
+  <h4>Google</h4>
+  <ol class="steps">
+    <li><span class="ui">Adicionar novo provedor</span> → <span class="ui">Google</span> → ative a chave.</li>
+    <li>Preencha o <strong>nome público do projeto</strong> (aparece na janela de escolha de conta do Google, ex.: <em>Alunos Unimar</em>) e escolha o <strong>e-mail de suporte</strong>.</li>
+    <li>Clique em <span class="ui">Salvar</span>. Não é preciso criar credenciais no Google Cloud: o Firebase cria um cliente OAuth automaticamente.</li>
+  </ol>
+
+  <h4>Domínios autorizados</h4>
+  <p>Na aba <span class="ui">Configurações</span> → <span class="ui">Domínios autorizados</span>, confira que <code>localhost</code> está na lista (vem por padrão). Ao publicar a aplicação, adicione o domínio da hospedagem. Sem isso, o login com Google falha com <code>auth/unauthorized-domain</code>.</p>
+
+  <h4>Desligar o anônimo (opcional)</h4>
+  <p>Depois que o login estiver funcionando, desative o provedor <span class="ui">Anônimo</span> na mesma aba. As regras do próximo passo já recusam sessões anônimas; desligar o provedor apenas impede que novas sejam criadas.</p>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="login-regras">18.3 Regras do Firestore: só usuários identificados</h3>
+  <p>Com <code>request.auth != null</code>, qualquer visitante ainda conseguiria um login anônimo por um script próprio e acessar os dados. A nova condição exige um login feito por Google ou e-mail/senha. Substitua as regras e clique em <span class="ui">Publicar</span>:</p>
+  <div class="code"><div class="label">Regras do Firestore</div><button>Copiar</button><pre>rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /Alunos/{alunoId} {
+      allow read, create, update, delete: if request.auth != null
+        &amp;&amp; request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+  }
+}</pre></div>
+  <table>
+    <tr><th>Trecho</th><th>Significado</th></tr>
+    <tr><td><code>request.auth.token.firebase.sign_in_provider</code></td><td>Como o usuário entrou: <code>'google.com'</code>, <code>'password'</code> (e-mail/senha) ou <code>'anonymous'</code>.</td></tr>
+    <tr><td><code>allow read, create, update, delete</code></td><td>Uma única linha libera as quatro operações para quem passar na condição.</td></tr>
+  </table>
+  <div class="callout info">
+    <strong>Indo além: exigir e-mail confirmado</strong>
+    <p>Qualquer pessoa pode criar uma conta de e-mail/senha com um endereço que não é dela. Para aceitar só e-mails confirmados, envie o e-mail de verificação depois do cadastro (<code>sendEmailVerification(credencial.user)</code>) e acrescente à condição: <code>&amp;&amp; request.auth.token.email_verified == true</code>. Contas do Google já chegam com o e-mail verificado.</p>
+  </div>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="login-firebase">18.4 <code>firebase.ts</code>: de "fazer login anônimo" para "ler o login salvo"</h3>
+  <p>Substitua o arquivo inteiro:</p>
+  <div class="code"><div class="label">src/app/firebase.ts</div><button>Copiar</button><pre>import { initializeApp } from 'firebase/app';
+import { getAuth, signOut } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
+import { environment } from '../environments/environment';
+
+// Conecta o app ao projeto do Firebase (dados copiados do console)
+const app = initializeApp(environment.firebase);
+
+// Authentication: agora exportado, porque a tela de login, a navbar e o guard usam
+export const auth = getAuth(app);
+
+// Banco de dados Cloud Firestore
+export const db = getFirestore(app);
+
+// Roda UMA vez, quando o app inicia (veja app.config.ts).
+// Espera o Firebase ler o login salvo no navegador: assim, quando a primeira
+// tela abrir, auth.currentUser já diz se tem alguém logado.
+export async function carregarLogin() {
+  await auth.authStateReady();
+  // Uma sessão anônima da versão anterior do projeto não vale mais (as regras a recusam)
+  if (auth.currentUser?.isAnonymous) {
+    await signOut(auth);
+  }
+}</pre></div>
+  <table>
+    <tr><th>Mudança</th><th>Explicação</th></tr>
+    <tr><td><code>export const auth</code></td><td>Antes só este arquivo usava o Authentication. Agora a tela de login, a navbar e o guard também precisam dele.</td></tr>
+    <tr><td><code>carregarLogin()</code> no lugar de <code>entrarAnonimo()</code></td><td>Não faz mais login nenhum: só espera o SDK ler a sessão salva no navegador (<code>authStateReady()</code>). Quem faz o login agora é o usuário, na tela de login.</td></tr>
+    <tr><td><code>auth.currentUser?.isAnonymous</code> → <code>signOut</code></td><td>O navegador ainda pode ter a sessão anônima da versão anterior do projeto. Como as regras novas a recusam, ela é encerrada logo na abertura, e a aplicação passa a tratar esse navegador como "ninguém logado".</td></tr>
+  </table>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="login-config">18.5 <code>app.config.ts</code></h3>
+  <p>Só muda o nome da função chamada na abertura:</p>
+  <div class="code"><div class="label">src/app/app.config.ts</div><button>Copiar</button><pre>import { ApplicationConfig, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { routes } from './app.routes';
+import { carregarLogin } from './firebase';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    // withComponentInputBinding: o ":id" da rota chega no input() "id" do componente
+    provideRouter(routes, withComponentInputBinding()),
+    // Lê o login salvo no navegador antes de abrir a primeira tela
+    provideAppInitializer(() =&gt; carregarLogin()),
+  ],
+};</pre></div>
+  <p>O <code>provideAppInitializer</code> continua esperando a função terminar antes de abrir a primeira tela. Por isso, quando o guard (próximo passo) roda, <code>auth.currentUser</code> já diz se tem alguém logado, inclusive depois de um <kbd>F5</kbd>.</p>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="login-guard">18.6 Rotas e guard</h3>
+  <p>Um <strong>guard</strong> é uma função que o roteador executa antes de abrir uma rota e que decide se ela pode ser aberta. Gere a tela de login (o conteúdo dela vem no passo 18.7) e substitua as rotas:</p>
+<div class="code"><div class="label">Terminal</div><button>Copiar</button><pre>ng generate component pages/login --skip-tests</pre></div>
+  <div class="code"><div class="label">src/app/app.routes.ts</div><button>Copiar</button><pre>import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { auth } from './firebase';
+import { AlunoForm } from './pages/aluno-form/aluno-form';
+import { AlunoLista } from './pages/aluno-lista/aluno-lista';
+import { Login } from './pages/login/login';
+
+// Guard: roda antes de abrir a rota e decide se ela pode abrir.
+// Quem está logado passa (true); quem não está vai para /login.
+function exigeLogin() {
+  if (auth.currentUser) {
+    return true;
+  }
+  return inject(Router).createUrlTree(['/login']);
+}
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'alunos', pathMatch: 'full' },
+  { path: 'login', title: 'Entrar', component: Login },
+  { path: 'alunos', title: 'Alunos', component: AlunoLista, canActivate: [exigeLogin] },
+  { path: 'alunos/novo', title: 'Novo aluno', component: AlunoForm, canActivate: [exigeLogin] },
+  { path: 'alunos/:id/editar', title: 'Editar aluno', component: AlunoForm, canActivate: [exigeLogin] },
+  { path: '**', redirectTo: 'alunos' },
+];</pre></div>
+  <ul>
+    <li><strong><code>exigeLogin()</code></strong>: se há alguém logado, devolve <code>true</code> e a rota abre. Se não, devolve um endereço criado com <code>createUrlTree(['/login'])</code>, e o roteador vai para lá em vez de abrir a rota pedida.</li>
+    <li><strong><code>canActivate: [exigeLogin]</code></strong> nas três rotas de alunos. A rota <code>login</code> fica livre, senão ninguém conseguiria entrar.</li>
+    <li><strong><code>inject(Router)</code></strong> funciona aqui porque o Angular está executando o guard.</li>
+  </ul>
+  <div class="callout warn">
+    <strong>O guard protege a tela, não os dados</strong>
+    <p>Um guard roda no navegador e pode ser contornado como qualquer código do front-end. Quem protege os dados são as regras do passo 18.3. O guard serve para a experiência: não mostrar uma tela que daria "Missing or insufficient permissions".</p>
+  </div>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="login-tela">18.7 Tela de login</h3>
+  <div class="code"><div class="label">src/app/pages/login/login.ts</div><button>Copiar</button><pre>import { Component, inject, signal } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import {
+  GoogleAuthProvider,
+  UserCredential,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+} from 'firebase/auth';
+import { auth } from '../../firebase';
+
+@Component({
+  imports: [ReactiveFormsModule],
+  selector: 'app-login',
+  styleUrl: './login.scss',
+  templateUrl: './login.html',
+})
+export class Login {
+  private readonly router = inject(Router);
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  // O Firebase exige senha com pelo menos 6 caracteres
+  protected readonly form = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    senha: ['', [Validators.required, Validators.minLength(6)]],
+  });
+
+  protected readonly ocupado = signal(false);
+  protected readonly erro = signal('');
+
+  // true quando o campo foi tocado e está inválido (deixa a borda vermelha)
+  protected invalido(campo: string) {
+    const controle = this.form.get(campo);
+    return !!controle &amp;&amp; controle.touched &amp;&amp; controle.invalid;
+  }
+
+  // Abre a janela do Google para escolher a conta
+  protected entrarComGoogle() {
+    this.aguardarLogin(signInWithPopup(auth, new GoogleAuthProvider()));
+  }
+
+  // Entra com uma conta de e-mail/senha que já existe
+  protected entrar() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const dados = this.form.getRawValue();
+    this.aguardarLogin(signInWithEmailAndPassword(auth, dados.email, dados.senha));
+  }
+
+  // Cria uma conta de e-mail/senha (e já entra com ela)
+  protected criarConta() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const dados = this.form.getRawValue();
+    this.aguardarLogin(createUserWithEmailAndPassword(auth, dados.email, dados.senha));
+  }
+
+  // Espera o login terminar: se deu certo, abre a lista; se não, mostra o erro
+  private async aguardarLogin(login: Promise&lt;UserCredential&gt;) {
+    this.erro.set('');
+    this.ocupado.set(true);
+    try {
+      await login;
+      await this.router.navigate(['/alunos']);
+    } catch (erro) {
+      this.erro.set('Não foi possível entrar: ' + erro);
+    } finally {
+      this.ocupado.set(false);
+    }
+  }
+}</pre></div>
+  <div class="code"><div class="label">src/app/pages/login/login.html</div><button>Copiar</button><pre>&lt;div class="row justify-content-center"&gt;
+  &lt;div class="col-md-8 col-lg-5"&gt;
+    &lt;div class="card card-body p-4"&gt;
+      &lt;h1 class="h4 text-center mb-4"&gt;Entrar&lt;/h1&gt;
+
+      @if (erro()) {
+        &lt;div class="alert alert-danger"&gt;&lt;i class="bi bi-exclamation-triangle"&gt;&lt;/i&gt; {{ erro() }}&lt;/div&gt;
+      }
+
+      &lt;!-- Provedor Google --&gt;
+      &lt;button type="button" class="btn btn-outline-secondary w-100" [disabled]="ocupado()" (click)="entrarComGoogle()"&gt;
+        &lt;i class="bi bi-google"&gt;&lt;/i&gt; Entrar com o Google
+      &lt;/button&gt;
+
+      &lt;p class="text-center text-body-secondary small my-3"&gt;ou com e-mail e senha&lt;/p&gt;
+
+      &lt;!-- Provedor nativo: e-mail/senha --&gt;
+      &lt;form [formGroup]="form" (ngSubmit)="entrar()" novalidate&gt;
+        &lt;div class="mb-3"&gt;
+          &lt;label class="form-label" for="email"&gt;E-mail&lt;/label&gt;
+          &lt;input id="email" type="email" class="form-control" formControlName="email" [class.is-invalid]="invalido('email')" /&gt;
+          &lt;div class="invalid-feedback"&gt;Informe um e-mail válido.&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="mb-3"&gt;
+          &lt;label class="form-label" for="senha"&gt;Senha&lt;/label&gt;
+          &lt;input id="senha" type="password" class="form-control" formControlName="senha" [class.is-invalid]="invalido('senha')" /&gt;
+          &lt;div class="invalid-feedback"&gt;A senha precisa de pelo menos 6 caracteres.&lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="d-flex gap-2"&gt;
+          &lt;button type="submit" class="btn btn-primary flex-fill" [disabled]="ocupado()"&gt;Entrar&lt;/button&gt;
+          &lt;button type="button" class="btn btn-outline-primary flex-fill" [disabled]="ocupado()" (click)="criarConta()"&gt;
+            Criar conta
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre></div>
+  <ol class="steps">
+    <li><strong>Três jeitos de entrar, uma função para esperar</strong>: <code>entrarComGoogle()</code>, <code>entrar()</code> e <code>criarConta()</code> chamam cada uma a sua função do Firebase. As três devolvem uma promise de login (<code>Promise&lt;UserCredential&gt;</code>), que é entregue a <code>aguardarLogin()</code>. Ela faz o que é igual nos três casos: liga o <code>ocupado</code> (que desabilita os botões), espera o login, abre a lista ou mostra o erro, e desliga o <code>ocupado</code> no <code>finally</code>.</li>
+    <li><strong>Google</strong>: <code>signInWithPopup(auth, new GoogleAuthProvider())</code> abre a janela de escolha de conta do Google. Navegadores só deixam abrir janelas como resposta direta a um clique, e por isso o <code>signInWithPopup</code> é chamado logo no início do clique, antes de qualquer <code>await</code>.</li>
+    <li><strong>Entrar ou criar conta</strong>: o mesmo formulário serve para os dois. O botão <span class="ui">Entrar</span> é o <code>submit</code> do formulário (funciona com <kbd>Enter</kbd>); o <span class="ui">Criar conta</span> é um botão comum com <code>(click)</code>. <code>createUserWithEmailAndPassword</code> cria a conta e <strong>já deixa o usuário logado</strong>.</li>
+    <li><strong>Senha com no mínimo 6 caracteres</strong> (<code>Validators.minLength(6)</code>): é o mínimo exigido pelo Firebase. Abaixo disso, o cadastro falharia com <code>auth/weak-password</code>.</li>
+    <li><strong>Erros</strong>: como nas outras telas, a mensagem é a do próprio Firebase, com o código entre parênteses, por exemplo "Firebase: Error (auth/invalid-credential).". O passo 18.9 explica os códigos mais comuns.</li>
+  </ol>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="login-navbar">18.8 Navbar: usuário logado e botão Sair</h3>
+  <div class="code"><div class="label">src/app/app.ts</div><button>Copiar</button><pre>import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { User, onAuthStateChanged, signOut } from 'firebase/auth';
+import { auth } from './firebase';
+
+@Component({
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  selector: 'app-root',
+  styleUrl: './app.scss',
+  templateUrl: './app.html',
+})
+export class App {
+  private readonly router = inject(Router);
+
+  // Quem está logado (null = ninguém)
+  protected readonly usuario = signal&lt;User | null&gt;(null);
+
+  constructor() {
+    // O Firebase chama esta função na abertura, a cada login e a cada logout
+    onAuthStateChanged(auth, (usuario) =&gt; this.usuario.set(usuario));
+  }
+
+  protected async sair() {
+    // 1º sai da tela de alunos (o ngOnDestroy fecha o ouvinte do Firestore)
+    // 2º encerra a sessão
+    await this.router.navigate(['/login']);
+    await signOut(auth);
+  }
+}</pre></div>
+  <div class="code"><div class="label">src/app/app.html</div><button>Copiar</button><pre>&lt;nav class="navbar navbar-expand bg-dark mb-4" data-bs-theme="dark"&gt;
+  &lt;div class="container"&gt;
+    &lt;a class="navbar-brand" routerLink="/alunos"&gt;
+      &lt;i class="bi bi-fire text-warning"&gt;&lt;/i&gt; Alunos Firebase
+    &lt;/a&gt;
+
+    &lt;!-- Links e botão Sair só para quem está logado --&gt;
+    @if (usuario(); as u) {
+      &lt;ul class="navbar-nav me-auto"&gt;
+        &lt;li class="nav-item"&gt;
+          &lt;a class="nav-link" routerLink="/alunos" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"&gt;Lista&lt;/a&gt;
+        &lt;/li&gt;
+        &lt;li class="nav-item"&gt;
+          &lt;a class="nav-link" routerLink="/alunos/novo" routerLinkActive="active"&gt;Novo&lt;/a&gt;
+        &lt;/li&gt;
+      &lt;/ul&gt;
+
+      &lt;span class="navbar-text small me-2"&gt;{{ u.displayName || u.email }}&lt;/span&gt;
+      &lt;button type="button" class="btn btn-sm btn-outline-light" (click)="sair()"&gt;
+        &lt;i class="bi bi-box-arrow-right"&gt;&lt;/i&gt; Sair
+      &lt;/button&gt;
+    }
+  &lt;/div&gt;
+&lt;/nav&gt;
+
+&lt;main class="container pb-5"&gt;
+  &lt;router-outlet /&gt;
+&lt;/main&gt;</pre></div>
+  <ul>
+    <li><strong><code>onAuthStateChanged(auth, ...)</code></strong>: registra uma função que o Firebase chama na abertura da página, a cada login e a cada logout, com o usuário (<code>User</code>) ou <code>null</code>. Ela grava esse valor no signal <code>usuario</code>, e a navbar se atualiza sozinha. É o "tempo real" do Authentication.</li>
+    <li><strong><code>@if (usuario(); as u)</code></strong>: os links e o botão <span class="ui">Sair</span> só aparecem para quem entrou. Na tela de login, a navbar mostra só a marca.</li>
+    <li><strong><code>u.displayName || u.email</code></strong>: contas do Google têm nome (<code>displayName</code>); contas de e-mail/senha não, e aparece o e-mail.</li>
+    <li><strong>Ordem do <code>sair()</code></strong>: primeiro navega para <code>/login</code>, o que fecha a tela de alunos. O <code>ngOnDestroy</code> dela chama <code>pararDeOuvir</code> e o <code>onSnapshot</code> é fechado. Só depois a sessão é encerrada com <code>signOut</code>. Na ordem inversa, o ouvinte ainda aberto perderia o login, seria recusado pelas regras e mostraria um erro por um instante.</li>
+  </ul>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="login-testar">18.9 Testar e erros comuns</h3>
+  <ol class="steps">
+    <li>Rode <code>ng serve -o</code>. A aplicação vai para <code>/alunos</code>, o guard não encontra ninguém logado e manda para <code>/login</code>.</li>
+    <li><strong>Criar conta</strong>: preencha e-mail e uma senha de 6+ caracteres e clique em <span class="ui">Criar conta</span>. A lista abre e a navbar mostra o e-mail. No console, <span class="ui">Authentication → Usuários</span> mostra a conta, com o provedor de e-mail.</li>
+    <li><strong>Sair e entrar</strong>: clique em <span class="ui">Sair</span> e entre com a mesma conta. Tente também uma senha errada: aparece o erro <code>auth/invalid-credential</code>.</li>
+    <li><strong>Google</strong>: <span class="ui">Entrar com o Google</span>, escolha a conta. A navbar mostra o nome. Em <span class="ui">Usuários</span>, a conta aparece com o ícone do Google.</li>
+    <li><strong>Sessão salva</strong>: com o usuário logado, aperte <kbd>F5</kbd>: a lista abre direto, sem passar pelo login.</li>
+    <li><strong>Regras</strong>: no Playground de regras, simule um <em>get</em> em <code>Alunos/teste</code> autenticado com o provedor <em>anonymous</em>: é negado. Com <em>google.com</em> ou <em>password</em>: é permitido.</li>
+  </ol>
+  <table>
+    <tr><th>Código no erro</th><th>Quando acontece</th><th>O que fazer</th></tr>
+    <tr><td><code>auth/operation-not-allowed</code></td><td>O provedor (Google ou E-mail/senha) não foi ativado</td><td>Passo 18.2</td></tr>
+    <tr><td><code>auth/invalid-credential</code></td><td>E-mail ou senha errados, ou conta inexistente</td><td>Conferir os dados. O Firebase não diz se o erro foi o e-mail ou a senha, para não revelar quem tem conta.</td></tr>
+    <tr><td><code>auth/email-already-in-use</code></td><td>"Criar conta" com um e-mail que já tem conta</td><td>Usar "Entrar"</td></tr>
+    <tr><td><code>auth/weak-password</code></td><td>Senha com menos de 6 caracteres</td><td>O formulário já impede; aparece só se a validação for burlada</td></tr>
+    <tr><td><code>auth/popup-blocked</code></td><td>O navegador bloqueou a janela do Google</td><td>Permitir pop-ups para o site</td></tr>
+    <tr><td><code>auth/popup-closed-by-user</code></td><td>O usuário fechou a janela do Google sem escolher conta</td><td>Nada: basta tentar de novo</td></tr>
+    <tr><td><code>auth/unauthorized-domain</code></td><td>Login com Google num domínio fora da lista</td><td>Domínios autorizados (passo 18.2)</td></tr>
+    <tr><td><code>auth/too-many-requests</code></td><td>Muitas tentativas erradas seguidas: o Firebase bloqueia temporariamente</td><td>Aguardar alguns minutos</td></tr>
+    <tr><td>"Missing or insufficient permissions." logo após entrar</td><td>Regras antigas publicadas, ou ainda propagando</td><td>Publicar as regras do passo 18.3 e aguardar cerca de um minuto</td></tr>
+  </table>
+
+  <!-- ---------------------------------------------------------- -->
+  <h3 id="login-ref">18.10 Referência dos comandos novos</h3>
+  <h4>Firebase Authentication (<code>firebase/auth</code>)</h4>
+  <table>
+    <tr><th>Comando</th><th>O que faz</th></tr>
+    <tr><td><code>new GoogleAuthProvider()</code></td><td>Descreve o provedor Google, para ser usado no <code>signInWithPopup</code>.</td></tr>
+    <tr><td><code>signInWithPopup(auth, provedor)</code></td><td>Abre uma janela do provedor, espera o usuário escolher a conta e faz o login.</td></tr>
+    <tr><td><code>signInWithEmailAndPassword(auth, email, senha)</code></td><td>Login com uma conta de e-mail/senha existente.</td></tr>
+    <tr><td><code>createUserWithEmailAndPassword(auth, email, senha)</code></td><td>Cria a conta e já faz o login. A senha nunca fica no seu código nem no Firestore: o Firebase guarda só um hash dela.</td></tr>
+    <tr><td><code>UserCredential</code></td><td>O resultado de um login. As três funções acima devolvem <code>Promise&lt;UserCredential&gt;</code>.</td></tr>
+    <tr><td><code>onAuthStateChanged(auth, fn)</code></td><td>Chama <code>fn(usuario)</code> na abertura e a cada login/logout; <code>usuario</code> é <code>null</code> quando ninguém entrou.</td></tr>
+    <tr><td><code>User</code>: <code>displayName</code>, <code>email</code>, <code>isAnonymous</code></td><td>O usuário logado: nome (só contas do Google), e-mail e se a sessão é anônima.</td></tr>
+    <tr><td><code>signOut(auth)</code></td><td>Encerra a sessão; o <code>onAuthStateChanged</code> é chamado com <code>null</code>.</td></tr>
+  </table>
+  <h4>Angular</h4>
+  <table>
+    <tr><th>Comando</th><th>O que faz</th></tr>
+    <tr><td><code>canActivate: [funcao]</code></td><td>Executa a função (o guard) antes de abrir a rota. Ela devolve <code>true</code> para deixar abrir ou um endereço para redirecionar.</td></tr>
+    <tr><td><code>router.createUrlTree(['/login'])</code></td><td>Monta um endereço sem navegar; devolvido pelo guard, vira um redirecionamento.</td></tr>
+    <tr><td><code>constructor() { ... }</code></td><td>Roda uma vez, quando o componente é criado. O <code>App</code> o usa para registrar o <code>onAuthStateChanged</code>.</td></tr>
+    <tr><td><code>Validators.minLength(n)</code></td><td>Exige ao menos <code>n</code> caracteres.</td></tr>
+  </table>
+  <h4>Bootstrap e ícones novos</h4>
+  <p><code>w-100</code> (largura total), <code>flex-fill</code> (botões dividem a largura), <code>p-4</code>, <code>my-3</code>, <code>me-auto</code> (empurra o nome e o botão Sair para a direita), <code>me-2</code>, <code>navbar-text</code>, <code>btn-outline-light</code>; ícones <code>bi-google</code> e <code>bi-box-arrow-right</code>.</p>
+
+  <div class="callout info">
+    <strong>Indo além</strong>
+    <ul>
+      <li><strong>Esqueci minha senha</strong>: <code>sendPasswordResetEmail(auth, email)</code> envia um e-mail com um link para criar uma nova senha.</li>
+      <li><strong>Nome no cadastro</strong>: depois do <code>createUserWithEmailAndPassword</code>, <code>updateProfile(credencial.user, { displayName: nome })</code> grava o nome da conta de e-mail/senha.</li>
+      <li><strong>Voltar para a página pedida</strong>: o guard pode mandar para <code>/login?voltar=/alunos/novo</code>, e a tela de login navegar para esse endereço depois de entrar.</li>
+      <li><strong>Só e-mails confirmados</strong>: veja o quadro "Indo além" do passo 18.3.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  Código testado com Angular 22.3.0, Firebase JS SDK 13.4.0, Bootstrap 5.3.9, Bootstrap Icons 1.13.2 e Node 22.22.3: compila com <code>ng build</code> nas configurações development e production.
+  Os nomes de menus do console do Firebase podem mudar ligeiramente com o tempo.
+</footer>
+
+</main>
+</div>
+
+<script>
+  document.querySelectorAll('.code button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.parentElement.querySelector('pre');
+      navigator.clipboard.writeText(pre.innerText).then(function () {
+        var old = btn.textContent;
+        btn.textContent = 'Copiado!';
+        setTimeout(function () { btn.textContent = old; }, 1400);
+      });
+    });
+  });
+</script>
+</body>
+</html>
